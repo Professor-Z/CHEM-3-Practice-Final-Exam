@@ -238,6 +238,62 @@ button.big.alt{background:#fff;color:#000}button.big.alt:hover{background:#000;c
 #modal .btns button.cancelBtn{background:#ffe3c4;color:#000}
 #modal .btns button.cancelBtn:hover{background:#ffd3a3}
 @media (prefers-reduced-motion:reduce){#startBtn,#retake,#retake2,#submitBtn,#modalOk.glow,#modalOk.glowSoft{animation:none;box-shadow:0 0 12px 4px rgba(90,200,120,.55)}}
+/* round 7: aligned add/subtract tables in worked solutions */
+.aln{border-collapse:collapse;margin:10px 0 6px 14px;font-size:19px;font-variant-numeric:tabular-nums}
+.aln td{padding:1px 3px;text-align:center;min-width:.62em;line-height:1.35}
+.aln td.op{min-width:1.1em;padding-right:6px;text-align:right}
+.aln td.dp{min-width:.3em;padding:1px 0}
+.aln td.lim{background:#fff1a8}
+.aln td.ns{color:#a3a3a3}
+.aln tr.tot td.tl{border-top:2px solid #000}
+.aln tr.ans td{font-weight:bold}
+.aln td.lbl{text-align:left;padding-left:18px;font-size:14px;color:#333;font-weight:normal;white-space:nowrap}
+.aln tr.ans td.lbl{font-weight:normal}
+.alnkey{font-size:13px;color:#444;margin:0 0 10px 14px}
+.alnkey .k1{display:inline-block;width:14px;height:12px;background:#fff1a8;border:1px solid #c9b04a;vertical-align:middle}
+.alnkey .k2{color:#a3a3a3;font-weight:bold}
+
+/* round 8: red cancel lines, exponent-law box */
+.cn{text-decoration:line-through;text-decoration-color:#e00000;text-decoration-thickness:2px}
+table.da td.one{border-bottom:none}
+.lawbox{border:1px solid #9ab;background:#f4f8fc;padding:6px 10px;margin:6px 0 8px;font-size:15px;line-height:1.6}
+/* condensed structural formula with a marked atom */
+.cform{display:block;font-size:22px;margin:26px 0 8px 18px;letter-spacing:.02em}
+p .cform,.note .cform,span .cform{display:inline}
+.cform .mk{position:relative;display:inline-block}
+.cform .mk b{text-decoration:underline;text-underline-offset:3px}
+.cform .arr{position:absolute;left:50%;transform:translateX(-50%);bottom:100%;font-size:20px;font-weight:bold;line-height:1}
+
+/* pale red: erase-history button and time box */
+#modalOk.danger{background:#fbdcdc;color:#000;border:2px solid #b03030;font-weight:bold}
+#modalOk.danger:hover{background:#f7c6c6}
+#timer{background:#fbdcdc;border-color:#d98c8c;color:#222}
+#timer.over{background:#f7c6c6;border-color:#b03030;color:#000}
+
+/* review: reattempt prompt and check button */
+.rprompt{margin:4px 0 8px 46px;font-size:15px;color:#333;font-style:normal}
+.checkBtn{background:#fff6c4 !important;border:2px solid #000 !important;color:#000 !important}
+.checkBtn:hover{background:#ffef9e !important}
+
+/* periodic table colors */
+.pt .el.cmet,.ptlegend i.cmet{background:#dcebfb}
+.pt .el.cnon,.ptlegend i.cnon{background:#f9cfcf}
+.pt .el.cmld,.ptlegend i.cmld{background:#e4d6f5}
+.ptlegend{display:flex;gap:22px;justify-content:center;margin:8px 0 4px;font-size:14px}
+.ptlegend i{display:inline-block;width:16px;height:14px;border:1px solid #000;margin-right:6px;vertical-align:-2px}
+/* solubility chart: soluble column pale blue, precipitate column pale red */
+table.solchart td:nth-child(2){background:#dcebfb}
+table.solchart td:nth-child(3){background:#f9cfcf}
+
+/* timer states */
+#timer.over{background:#f7c6c6;color:#5a0000;border:2px solid #7a0000;font-weight:bold;animation:overpulse 1.4s ease-in-out infinite}
+@keyframes overpulse{0%,100%{box-shadow:0 0 3px 1px rgba(122,0,0,.45)}50%{box-shadow:0 0 14px 5px rgba(122,0,0,.85)}}
+#timer.usedOk{background:#d9f2df;border-color:#2f8f4e;color:#123d1f}
+#timer.usedOver{background:#fbdcdc;border-color:#b03030;color:#5a0000}
+.tused{padding:1px 8px;border-radius:3px;border:1px solid}
+.tused.ok{background:#d9f2df;border-color:#2f8f4e}
+.tused.over{background:#fbdcdc;border-color:#b03030}
+@media (prefers-reduced-motion:reduce){#timer.over{animation:none;box-shadow:0 0 10px 3px rgba(122,0,0,.7)}}
 
 </style>
 </head>
@@ -367,10 +423,23 @@ function lcm(a, b) { return a / gcd(a, b) * b; }
 /* ----- dimensional analysis table ----- */
 const X = u => '<span class="cn">' + u + '</span>';
 function DA(start, factors, result) {
-  const top = '<tr><td>' + start + '</td>' + factors.map(f => '<td>' + f[0] + '</td>').join('') + '<td class="eq" rowspan="2">= ' + result + '</td></tr>';
-  const bot = '<tr><td class="blank"></td>' + factors.map(f => '<td>' + f[1] + '</td>').join('') + '</tr>';
+  const st = Array.isArray(start) ? start : [start, '1'];
+  const top = '<tr><td>' + st[0] + '</td>' + factors.map(f => '<td>' + f[0] + '</td>').join('') + '<td class="eq" rowspan="2">= ' + result + '</td></tr>';
+  const bot = '<tr><td class="one">' + st[1] + '</td>' + factors.map(f => '<td>' + f[1] + '</td>').join('') + '</tr>';
   return '<div class="dawrap"><table class="da">' + top + bot + '</table></div>';
 }
+/* laws of exponents, written out step by step */
+const fE = e => e < 0 ? '(' + expStr(e) + ')' : expStr(e);
+const LAW_PROD = '<b>Product rule:</b> 10<sup>a</sup> × 10<sup>b</sup> = 10<sup>a + b</sup> (when MULTIPLYING powers of ten, ADD the exponents)';
+const LAW_QUOT = '<b>Quotient rule:</b> 10<sup>a</sup> ÷ 10<sup>b</sup> = 10<sup>a − b</sup> (when DIVIDING powers of ten, SUBTRACT the exponent of the denominator)';
+function prodLine(list) {
+  const t = list.reduce((a, b) => a + b, 0);
+  return { e: t, h: eqn(list.map(pow10).join(' × ') + ' = 10<sup>' + list.map(fE).join(' + ') + '</sup> = ' + pow10(t)) };
+}
+function quotLine(a, b) {
+  return { e: a - b, h: eqn(frac(pow10(a), pow10(b)) + ' = 10<sup>' + fE(a) + ' − ' + fE(b) + '</sup>' + (b < 0 ? ' = 10<sup>' + fE(a) + ' + ' + (-b) + '</sup>' : '') + ' = ' + pow10(a - b)) };
+}
+const lawBox = laws => '<div class="lawbox">' + laws.join('<br>') + '</div>';
 const step = (title, body) => '<div class="step"><div class="stitle">' + title + '</div>' + body + '</div>';
 const calc = s => '<div class="calc">Calculator: ' + s + '</div>';
 const note = s => '<div class="note">' + s + '</div>';
@@ -386,6 +455,14 @@ const PREFIX = {
   n: { sym: 'n', name: 'nano', e: -9 },
 };
 // conversion factor [num, den] to convert prefixed unit -> base unit
+// linear conversion factors repeated once per dimension, going through the base unit as a stepping stone
+function powFactors(u1, e1, u2, e2, pw, base) {
+  const f = [];
+  for (let k = 0; k < (e1 ? pw : 0); k++) f.push([pow10(e1) + ' ' + (e2 ? X(base) : base), '1 ' + X(u1)]);
+  for (let k = 0; k < (e2 ? pw : 0); k++) f.push(['1 ' + u2, pow10(e2) + ' ' + (e1 ? X(base) : base)]);
+  return f;
+}
+const expandUnit = (u, pw) => eqn('1 ' + u + '<sup>' + pw + '</sup> = 1 ' + Array(pw).fill(u).join(' × ')) + 'A ' + (pw === 2 ? 'squared (area)' : 'cubed (volume)') + ' unit is ' + u + ' multiplied by itself ' + pw + ' times, so each LINEAR conversion factor must be used ' + pw + ' times — once for each ' + u + '.';
 function pfToBase(p, base) { return [pow10(p.e) + ' ' + base, '1 ' + X(p.sym + base)]; }
 function baseToPf(p, base) { return ['1 ' + p.sym + base, pow10(p.e) + ' ' + X(base)]; }
 
@@ -617,6 +694,39 @@ const LEWIS_2C = {
   CH3OH: { atoms: [{ el: 'C', x: 0, y: 0 }, { el: 'O', x: 1, y: 0, lp: 2 }, { el: 'H', x: -1, y: 0 }, { el: 'H', x: 0, y: -1 }, { el: 'H', x: 0, y: 1 }, { el: 'H', x: 2, y: 0 }], bonds: [[0, 1, 1], [0, 2, 1], [0, 3, 1], [0, 4, 1], [1, 5, 1]], charge: 0 },
   CH3CN: { atoms: [{ el: 'C', x: 0, y: 0 }, { el: 'C', x: 1, y: 0 }, { el: 'N', x: 2, y: 0, lp: 1 }, { el: 'H', x: -1, y: 0 }, { el: 'H', x: 0, y: -1 }, { el: 'H', x: 0, y: 1 }], bonds: [[0, 1, 1], [1, 2, 3], [0, 3, 1], [0, 4, 1], [0, 5, 1]], charge: 0 },
 };
+// larger, multi-centre molecules and more ions (all obey the octet rule; no expanded octets or electron-deficient atoms)
+const A_ = (el, x, y, lp) => ({ el, x, y, lp: lp || 0 });
+const HS3 = (ci, x, y, dirs) => dirs.map(d => [A_('H', x + d[0], y + d[1]), ci]);
+function buildS(heavy, hyd, bonds, charge, central) {
+  const atoms = heavy.slice(); const bs = bonds.slice();
+  hyd.forEach(([a, ci]) => { atoms.push(a); bs.push([ci, atoms.length - 1, 1]); });
+  return { atoms, bonds: bs, charge: charge || 0, central };
+}
+Object.assign(LEWIS_LIB, {
+  'CH3NO2': { name: 'nitromethane', S: buildS([A_('N', 0, 0), A_('C', -1, 0), A_('O', 0.6, -0.85, 2), A_('O', 0.6, 0.85, 3)], HS3(1, -1, 0, [[-1, 0], [0, -1], [0, 1]]), [[0, 1, 1], [0, 2, 2], [0, 3, 1]], 0, [0, 1]) },
+  'CO(NH2)2': { name: 'urea', S: buildS([A_('C', 0, 0), A_('O', 0, -1, 2), A_('N', -0.95, 0.6, 1), A_('N', 0.95, 0.6, 1)], HS3(2, -0.95, 0.6, [[-0.95, -0.5], [0, 1]]).concat(HS3(3, 0.95, 0.6, [[0.95, -0.5], [0, 1]])), [[0, 1, 2], [0, 2, 1], [0, 3, 1]], 0, [0, 2, 3]) },
+  'CH2CHCCH': { name: 'but-3-en-1-yne', S: buildS([A_('C', 0, 0), A_('C', 1, 0), A_('C', 2, 0), A_('C', 3, 0)], HS3(0, 0, 0, [[-0.8, -0.7], [-0.8, 0.7]]).concat(HS3(1, 1, 0, [[0, -1]]), HS3(3, 3, 0, [[1, 0]])), [[0, 1, 2], [1, 2, 1], [2, 3, 3]], 0, [0, 1, 2, 3]) },
+  'HCOOH': { name: 'formic acid', S: buildS([A_('C', 0, 0), A_('O', 0, -1, 2), A_('O', 1, 0.6, 2)], [[A_('H', -1, 0.6), 0], [A_('H', 2, 0.6), 2]], [[0, 1, 2], [0, 2, 1]], 0, [0, 2]) },
+  'CH3COOH': { name: 'acetic acid', S: buildS([A_('C', 0, 0), A_('O', 0, -1, 2), A_('C', -1, 0.6), A_('O', 1, 0.6, 2)], [[A_('H', 2, 0.6), 3]].concat(HS3(2, -1, 0.6, [[-1, 0], [0, 1], [-0.45, -0.9]])), [[0, 1, 2], [0, 2, 1], [0, 3, 1]], 0, [0, 2, 3]) },
+  'CH3NH2': { name: 'methylamine', S: buildS([A_('C', 0, 0), A_('N', 1, 0, 1)], HS3(0, 0, 0, [[-1, 0], [0, -1], [0, 1]]).concat(HS3(1, 1, 0, [[1, 0], [0, 1]])), [[0, 1, 1]], 0, [0, 1]) },
+  'C2N2': { name: 'cyanogen (NCCN)', S: buildS([A_('C', 0, 0), A_('C', 1, 0), A_('N', -1, 0, 1), A_('N', 2, 0, 1)], [], [[0, 1, 1], [0, 2, 3], [1, 3, 3]], 0, [0, 1]) },
+  'CH2CHCN': { name: 'acrylonitrile', S: buildS([A_('C', 0, 0), A_('C', 1, 0), A_('C', 2, 0), A_('N', 3, 0, 1)], HS3(0, 0, 0, [[-0.8, -0.7], [-0.8, 0.7]]).concat(HS3(1, 1, 0, [[0, -1]])), [[0, 1, 2], [1, 2, 1], [2, 3, 3]], 0, [0, 1, 2]) },
+  'HNCO': { name: 'isocyanic acid', S: buildS([A_('N', 0, 0, 1), A_('C', 1, 0), A_('O', 2, 0, 2)], [[A_('H', -0.8, 0.7), 0]], [[0, 1, 2], [1, 2, 2]], 0, [0, 1]) },
+  'N2F2': { name: 'dinitrogen difluoride', S: buildS([A_('N', 0, 0, 1), A_('N', 1, 0, 1), A_('F', -0.8, 0.7, 3), A_('F', 1.8, -0.7, 3)], [], [[0, 1, 2], [0, 2, 1], [1, 3, 1]], 0, [0, 1]) },
+  'HOCl': { name: 'hypochlorous acid', S: buildS([A_('O', 0, 0, 2), A_('Cl', 1, 0.6, 3)], [[A_('H', -1, 0.6), 0]], [[0, 1, 1]], 0, [0]) },
+  'ClCN': { name: 'cyanogen chloride', S: buildS([A_('C', 0, 0), A_('Cl', -1, 0, 3), A_('N', 1, 0, 1)], [], [[0, 1, 1], [0, 2, 3]], 0, [0]) },
+  'CS2': { name: 'carbon disulfide', S: buildS([A_('C', 0, 0), A_('S', -1, 0, 2), A_('S', 1, 0, 2)], [], [[0, 1, 2], [0, 2, 2]], 0, [0]) },
+  'SCN^-': { name: 'thiocyanate anion', S: buildS([A_('C', 0, 0), A_('S', -1, 0, 2), A_('N', 1, 0, 2)], [], [[0, 1, 2], [0, 2, 2]], -1, [0]) },
+  'CH3CHO': { name: 'acetaldehyde', S: buildS([A_('C', 0, 0), A_('O', 0, -1, 2), A_('C', -1, 0.6)], [[A_('H', 1, 0.6), 0]].concat(HS3(2, -1, 0.6, [[-1, 0], [0, 1], [-0.45, -0.9]])), [[0, 1, 2], [0, 2, 1]], 0, [0, 2]) },
+  'CH3COCH3': { name: 'acetone', S: buildS([A_('C', 0, 0), A_('O', 0, -1, 2), A_('C', -1, 0.6), A_('C', 1, 0.6)], HS3(2, -1, 0.6, [[-1, 0], [0, 1], [-0.45, -0.9]]).concat(HS3(3, 1, 0.6, [[1, 0], [0, 1], [0.45, -0.9]])), [[0, 1, 2], [0, 2, 1], [0, 3, 1]], 0, [0, 2, 3]) },
+  'HCONH2': { name: 'formamide', S: buildS([A_('C', 0, 0), A_('O', 0, -1, 2), A_('N', 1, 0.6, 1)], [[A_('H', -1, 0.6), 0]].concat(HS3(2, 1, 0.6, [[1, 0], [0, 1]])), [[0, 1, 2], [0, 2, 1]], 0, [0, 2]) },
+  'CH3OCH3': { name: 'dimethyl ether', S: buildS([A_('O', 0, 0, 2), A_('C', -1, 0.6), A_('C', 1, 0.6)], HS3(1, -1, 0.6, [[-1, 0], [0, 1], [-0.45, -0.9]]).concat(HS3(2, 1, 0.6, [[1, 0], [0, 1], [0.45, -0.9]])), [[0, 1, 1], [0, 2, 1]], 0, [0, 1, 2]) },
+  'CH3OH': { name: 'methanol', S: buildS([A_('C', 0, 0), A_('O', 1, 0, 2)], HS3(0, 0, 0, [[-1, 0], [0, -1], [0, 1]]).concat([[A_('H', 1.8, 0.6), 1]]), [[0, 1, 1]], 0, [0, 1]) },
+  'C2H4': { name: 'ethene (ethylene)', S: Object.assign(JSON.parse(JSON.stringify(LEWIS_2C.C2H4)), { central: [0, 1] }) },
+  'CH3CN': { name: 'acetonitrile', S: Object.assign(JSON.parse(JSON.stringify(LEWIS_2C.CH3CN)), { central: [0, 1] }) },
+  'H2O2': { name: 'hydrogen peroxide', S: Object.assign(JSON.parse(JSON.stringify(LEWIS_2C.H2O2)), { central: [0, 1] }) },
+  'N2H4': { name: 'hydrazine', S: Object.assign(JSON.parse(JSON.stringify(LEWIS_2C.N2H4)), { central: [0, 1] }) },
+});
 
 /* ===================== QUESTIONS 1–5 ===================== */
 const CAT = {
@@ -634,6 +744,37 @@ const CAT = {
 };
 const D = (h, why) => ({ h, why });
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+
+/* vertically aligned addition/subtraction with the limiting place shaded */
+function alignStd(v, pl) { if (pl >= 0) return String(Math.round(v / Math.pow(10, pl))) + '0'.repeat(pl); return Math.abs(v).toFixed(-pl); }
+function addTable(rows, limPl, opt) {
+  opt = opt || {};
+  const inMin = Math.min(...rows.filter(r => r.kind !== 'raw' && !r.trim).map(r => r.s.includes('.') ? -(r.s.split('.')[1].length) : 0));
+  rows = rows.map(r => {
+    if ((r.kind !== 'raw' && !r.trim) || !r.s.includes('.')) return r;
+    const [ip, fp] = r.s.split('.'); const keep = Math.max(-inMin + 2, 1);
+    return fp.length > keep ? Object.assign({}, r, { s: ip + '.' + fp.slice(0, keep), more: true }) : r;
+  });
+  const parsed = rows.map(r => { const [ip, fp = ''] = r.s.replace('-', '').split('.'); return Object.assign({}, r, { ip, fp, dot: r.s.includes('.') }); });
+  const maxP = Math.max(...parsed.map(r => r.ip.length - 1)), minP = Math.min(0, ...parsed.map(r => -r.fp.length));
+  let h = '<table class="aln">';
+  parsed.forEach((r, ri) => {
+    h += '<tr class="' + (r.kind === 'raw' ? 'tot' : r.kind === 'ans' ? 'ans' : '') + '"><td class="op">' + (r.op || '') + '</td>';
+    for (let p = maxP; p >= minP; p--) {
+      if (p === -1) h += '<td class="dp' + (r.kind === 'raw' ? ' tl' : '') + '">' + (r.dot ? '.' : '') + '</td>';
+      let d = '';
+      if (p >= 0) { const i = r.ip.length - 1 - p; d = i >= 0 ? r.ip[i] : ''; } else { const i = -p - 1; d = i < r.fp.length ? r.fp[i] : ''; }
+      const cls = [p === limPl ? 'lim' : '', d !== '' && p < r.pl ? 'ns' : '', r.kind === 'raw' ? 'tl' : ''].filter(Boolean).join(' ');
+      h += '<td' + (cls ? ' class="' + cls + '"' : '') + '>' + d + '</td>';
+    }
+    if (minP === 0) h += '<td class="dp' + (r.kind === 'raw' ? ' tl' : '') + '">' + (r.dot ? '.' : '') + '</td>';
+    h += '<td class="lbl">' + (r.more ? '… ' : '') + (r.lbl || '') + '</td></tr>';
+  });
+  h += '</table>';
+  return h + '<div class="alnkey"><span class="k1"></span> shaded column = the last significant place of the LEAST precise number (the place furthest to the left); <span class="k2">gray digits</span> are not significant.</div>';
+}
+const placeLbl = (m, extra) => 'last significant digit: ' + PLACE_NAMES[m.pl] + ' place' + (extra || '');
 
 /* ---------- Q1: significant figures in a calculation (harder: zeros + add/sub traps) ---------- */
 const PLACE_NAMES = { 5: 'hundred-thousands', 4: 'ten-thousands', 3: 'thousands', 2: 'hundreds', 1: 'tens', 0: 'ones', '-1': 'tenths', '-2': 'hundredths', '-3': 'thousandths', '-4': 'ten-thousandths', '-5': 'hundred-thousandths', '-6': 'millionths', '-7': 'ten-millionths' };
@@ -757,30 +898,43 @@ function genQ1(R, k) {
     });
     const isAdd = pat === 'subTrap' || pat === 'addGain' || pat === 'mixedSub' || pat === 'mulAdd' || pat === 'divSub';
     if (isAdd && ans === minAll) continue;           // the ×/÷ shortcut must fail
+    if (isAdd && ans === shown) continue;            // the calculator display must be wrong too
+    if (isAdd && i1 && (ans === Math.min(a.sf, b.sf) || ans === c.sf)) continue;
     if (pat === 'mulZeros' && !Object.keys(mist).length) continue; // zero judgment must matter
-    if (pat === 'subTrap' && R.chance(0.5) && ans === shown) continue;
     const mulRule = 'For multiplication and division, the answer keeps the same number of significant figures as the measurement with the <b>fewest significant figures</b>.';
-    const addRule = 'For addition and subtraction, do NOT count significant figures — the answer can only be reported to the <b>least precise decimal place</b> among the numbers being added or subtracted.';
+    const addRule = 'For addition and subtraction, do NOT count significant figures. Look at WHERE each number\'s last significant digit is (its place value). The answer is rounded at the place of the number whose last significant digit is furthest to the <b>LEFT</b> (the least precise number).';
+    const tLbl = (m, x) => placeLbl(m, x);
+    const ansRow = { s: alignStd(fin.v, fin.pl), pl: fin.pl, kind: 'ans', lbl: '<b>rounded answer: ' + ans + ' sig fig' + (ans > 1 ? 's' : '') + '</b>' };
+    const rawRow = v => ({ s: rawStr(v), pl: fin.pl, kind: 'raw', lbl: 'calculator (' + sigDigitsShown(v) + ' digits shown)' });
+    const ansNote = fin.pl > 0 ? note('Written in standard notation, ' + alignStd(fin.v, fin.pl) + ' has trailing zeros that are only placeholders, so it is clearer to report it as ' + fx(fin.v, ans) + ' (' + ans + ' significant figure' + (ans > 1 ? 's' : '') + ').') : '';
     const steps = [];
     if (pat === 'subTrap' || pat === 'addGain') {
-      const sym = pat === 'subTrap' ? ' − ' : ' + ';
-      steps.push([pat === 'subTrap' ? 'Subtract' : 'Add', a.s + sym + b.s + ' = ' + rawStr(fin.v) + ' (calculator). ' + addRule + ' ' + a.s + ' is known to the ' + PLACE_NAMES[a.pl] + ' place and ' + b.s + ' to the ' + PLACE_NAMES[b.pl] + ' place, so the answer is rounded to the <b>' + PLACE_NAMES[fin.pl] + '</b> place.']);
+      const sym = pat === 'subTrap' ? '−' : '+';
+      steps.push([pat === 'subTrap' ? 'Line the numbers up by place value and subtract' : 'Line the numbers up by place value and add',
+        addTable([{ s: a.s, pl: a.pl, lbl: tLbl(a, ' (' + a.sf + ' sig figs)') }, { s: b.s, pl: b.pl, op: sym, lbl: tLbl(b, ' (' + b.sf + ' sig figs)') }, rawRow(fin.v), ansRow], fin.pl)
+        + addRule + ' Here ' + (a.pl > b.pl ? a.s : b.s) + ' stops at the <b>' + PLACE_NAMES[fin.pl] + '</b> place, so the answer is rounded to the ' + PLACE_NAMES[fin.pl] + ' place: <b>' + alignStd(fin.v, fin.pl) + '</b>.' + ansNote]);
     } else if (pat === 'mulZeros') {
       steps.push(['Multiply and divide', expr + ' = ' + rawStr(fin.v) + ' (calculator). ' + mulRule + ' The fewest is <b>' + ans + '</b>.']);
     } else if (pat === 'mixedSub') {
-      steps.push(['Subtract first (parentheses)', a.s + ' − ' + b.s + ' = ' + rawStr(i1.v) + '. ' + addRule + ' The difference is certain only to the <b>' + PLACE_NAMES[i1.pl] + '</b> place, so it has just <b>' + i1.sf + '</b> significant figure' + (i1.sf > 1 ? 's' : '') + '.']);
-      steps.push(['Then ' + (op === '×' ? 'multiply' : 'divide'), rawStr(i1.v) + ' ' + op + ' ' + c.s + ' = ' + rawStr(fin.v) + '. ' + mulRule + ' Compare ' + i1.sf + ' (the difference) with ' + c.sf + ' (' + c.s + ').']);
+      steps.push(['Subtract first (parentheses) — line the numbers up by place value',
+        addTable([{ s: a.s, pl: a.pl, lbl: tLbl(a) }, { s: b.s, pl: b.pl, op: '−', lbl: tLbl(b) }, Object.assign(rawRow(i1.v), { pl: i1.pl, lbl: 'calculator' }), { s: alignStd(i1.v, i1.pl), pl: i1.pl, kind: 'ans', lbl: '<b>difference: ' + i1.sf + ' sig fig' + (i1.sf > 1 ? 's' : '') + '</b>' }], i1.pl)
+        + addRule + ' The difference is certain only to the <b>' + PLACE_NAMES[i1.pl] + '</b> place, so it has just <b>' + i1.sf + '</b> significant figure' + (i1.sf > 1 ? 's' : '') + ' (keep the unrounded value in your calculator for the next step).']);
+      steps.push(['Then ' + (op === '×' ? 'multiply' : 'divide'), rawStr(i1.v) + ' ' + op + ' ' + c.s + ' = ' + rawStr(fin.v) + '. ' + mulRule + ' Compare ' + i1.sf + ' (the difference) with ' + c.sf + ' (' + c.s + '), so the answer has <b>' + ans + '</b>.']);
     } else if (pat === 'mulAdd') {
       steps.push(['Multiply first (parentheses)', a.s + ' × ' + b.s + ' = ' + rawStr(i1.v) + ' (unrounded). ' + mulRule + ' The fewest is ' + i1.sf + ', so this product is certain only to the <b>' + PLACE_NAMES[i1.pl] + '</b> place.']);
-      steps.push(['Then add', rawStr(i1.v) + ' + ' + c.s + ' = ' + rawStr(fin.v) + '. ' + addRule + ' The product is known to the ' + PLACE_NAMES[i1.pl] + ' place and ' + c.s + ' to the ' + PLACE_NAMES[c.pl] + ' place, so round to the <b>' + PLACE_NAMES[fin.pl] + '</b> place.']);
+      steps.push(['Then add — line the numbers up by place value',
+        addTable([{ s: rawStr(i1.v), pl: i1.pl, kind: 'in', trim: true, lbl: 'product: ' + tLbl(i1) }, { s: c.s, pl: c.pl, op: '+', lbl: tLbl(c) }, rawRow(fin.v), ansRow], fin.pl)
+        + addRule + ' The product stops at the ' + PLACE_NAMES[i1.pl] + ' place and ' + c.s + ' at the ' + PLACE_NAMES[c.pl] + ' place, so round to the <b>' + PLACE_NAMES[fin.pl] + '</b> place.' + ansNote]);
     } else {
       steps.push(['Divide first (parentheses)', a.s + ' ÷ ' + b.s + ' = ' + rawStr(i1.v) + ' (unrounded). ' + mulRule + ' The fewest is ' + i1.sf + ', so the quotient is certain only to the <b>' + PLACE_NAMES[i1.pl] + '</b> place.']);
-      steps.push(['Then subtract', rawStr(i1.v) + ' − ' + c.s + ' = ' + rawStr(fin.v) + '. ' + addRule + ' The quotient is known to the ' + PLACE_NAMES[i1.pl] + ' place and ' + c.s + ' to the ' + PLACE_NAMES[c.pl] + ' place, so round to the <b>' + PLACE_NAMES[fin.pl] + '</b> place.']);
+      steps.push(['Then subtract — line the numbers up by place value',
+        addTable([{ s: rawStr(i1.v), pl: i1.pl, kind: 'in', trim: true, lbl: 'quotient: ' + tLbl(i1) }, { s: c.s, pl: c.pl, op: '−', lbl: tLbl(c) }, rawRow(fin.v), ansRow], fin.pl)
+        + addRule + ' The quotient stops at the ' + PLACE_NAMES[i1.pl] + ' place and ' + c.s + ' at the ' + PLACE_NAMES[c.pl] + ' place, so round to the <b>' + PLACE_NAMES[fin.pl] + '</b> place.' + ansNote]);
     }
     const finalStr = fx(fin.v, ans);
     const whyFor = n => {
       if (mist[n]) return 'This comes from ' + mist[n] + '.';
-      if (n === minAll && isAdd) return 'This applies the multiplication/division rule (fewest significant figures) to an addition or subtraction. For + and −, the answer is limited by DECIMAL PLACE, not by the number of significant figures.';
+      if (n === minAll && isAdd) return 'This applies the multiplication/division rule (fewest significant figures) to an addition or subtraction. For + and −, what matters is WHERE each number\'s last significant digit sits (its place value), not how many significant figures it has.';
       if (n === shown) return 'This is just how many digits the calculator displays; the answer must be rounded according to the significant-figure rules.';
       return 'Apply the rule for each operation in order (parentheses first) and track the last significant place of each intermediate result.';
     };
@@ -791,14 +945,14 @@ function genQ1(R, k) {
       + (isAdd && ans !== minAll ? note('Trap: the fewest significant figures among the numbers is ' + minAll + ', but that shortcut only works for × and ÷. With + or −, the answer can have ' + (ans < minAll ? 'FEWER' : 'MORE') + ' significant figures than the numbers you started with.') : '')
       + note('Keep extra digits in your calculator during the work; just keep track of which digit is the last significant one, and round only at the end.'));
     const h3 = i1 ? 'The intermediate result (' + rawStr(i1.v) + ') is only certain to the ' + PLACE_NAMES[i1.pl] + ' place (' + i1.sf + ' significant figure' + (i1.sf > 1 ? 's' : '') + ').'
-      : isAdd ? 'Find the last significant place of each number: ' + used.map(u => u.s + ' → ' + PLACE_NAMES[u.pl]).join('; ') + '. Round the answer to the leftmost of these places, then count its significant figures.'
+      : isAdd ? 'Stack the numbers so the decimal points line up. Last significant digit of each: ' + used.map(u => u.s + ' → ' + PLACE_NAMES[u.pl] + ' place').join('; ') + '. Round the answer at the place furthest to the LEFT, then count the significant figures in the rounded answer.'
         : 'Watch the zeros: ' + used.map(u => u.s + ' has ' + u.sf).join('; ') + ' significant figures.';
     return {
       cat: CAT.num,
       stem: 'How many significant figures should be reported in the answer to the calculation below?' + eqn(expr + ' = ?'),
       options, shuffle: false,
       hints: ['Decide which zeros in each number are significant: leading zeros never are; trailing zeros are only if there is a decimal point; zeros between nonzero digits always are.',
-        '× and ÷ → keep the FEWEST significant figures. + and − → keep the FEWEST DECIMAL PLACES (round to the least precise place value) — the number of significant figures can change!', h3],
+        isAdd ? '× and ÷ → keep the FEWEST significant figures. + and − → ignore the sig-fig COUNT; find the LOCATION (place value) of the last significant digit in each number. The answer stops at the place furthest to the left, so it can end up with more or fewer sig figs than any starting number.' : '× and ÷ → keep the FEWEST significant figures (count them after deciding which zeros are significant).', h3],
       solution: sol,
     };
   }
@@ -832,7 +986,7 @@ function genQ2(R, k) {
       return {
         cat: CAT.num, stem: 'Calculate the result below and express it in PROPER scientific notation with the correct number of significant figures:' + eqn(expr + ' = ?'), correct: sci(v, n), distractors: ds,
         hints: ['Handle the coefficients and the powers of ten separately: multiply/divide the coefficients, and ADD exponents when multiplying, SUBTRACT them when dividing.', 'Significant figures: ' + a.s.split(' ')[0] + ' has ' + a.n + ', ' + b.s.split(' ')[0] + ' has ' + b.n + ', ' + c.s.split(' ')[0] + ' has ' + c.n + '. Keep the fewest.', 'Finally, move the decimal so the coefficient is between 1 and 10, and adjust the exponent the opposite way.'],
-        solution: step('Step 1: Coefficients', eqn(form ? a.m.toFixed(a.n - 1) + ' × ' + b.m.toFixed(b.n - 1) + ' ÷ ' + c.m.toFixed(c.n - 1) : a.m.toFixed(a.n - 1) + ' ÷ (' + b.m.toFixed(b.n - 1) + ' × ' + c.m.toFixed(c.n - 1) + ')') + ' = ' + rawStr(mprod)) + step('Step 2: Powers of ten', eqn(form ? '10<sup>(' + a.e + ') + (' + b.e + ') − (' + c.e + ')</sup>' : '10<sup>(' + a.e + ') − (' + b.e + ') − (' + c.e + ')</sup>') + ' = ' + pow10(eSum)) + step('Step 3: Combine and make it proper', rawStr(mprod) + ' × ' + pow10(eSum) + ' = ' + rawStr(v / Math.pow(10, p.e)) + ' × ' + pow10(p.e) + '. The fewest significant figures among the inputs is <b>' + n + '</b>, so the answer is <b>' + sci(v, n) + '</b>.'),
+        solution: step('Step 1: Coefficients', eqn((form ? a.m.toFixed(a.n - 1) + ' × ' + b.m.toFixed(b.n - 1) + ' ÷ ' + c.m.toFixed(c.n - 1) : a.m.toFixed(a.n - 1) + ' ÷ (' + b.m.toFixed(b.n - 1) + ' × ' + c.m.toFixed(c.n - 1) + ')') + ' = ' + rawStr(mprod))) + step('Step 2: Powers of ten (laws of exponents)', lawBox([LAW_PROD, LAW_QUOT]) + (form ? (() => { const p = prodLine([a.e, b.e]), q = quotLine(p.e, c.e); return 'Numerator first (product rule):' + p.h + 'Then divide (quotient rule):' + q.h; })() : (() => { const p = prodLine([b.e, c.e]), q = quotLine(a.e, p.e); return 'Denominator first (product rule):' + p.h + 'Then divide (quotient rule):' + q.h; })())) + step('Step 3: Combine and make it proper', rawStr(mprod) + ' × ' + pow10(eSum) + ' = ' + rawStr(v / Math.pow(10, p.e)) + ' × ' + pow10(p.e) + '. The fewest significant figures among the inputs is <b>' + n + '</b>, so the answer is <b>' + sci(v, n) + '</b>.'),
       };
     }
   }
@@ -853,7 +1007,7 @@ function genQ2(R, k) {
         'Rewrite the coefficient ' + vStr + ' itself in scientific notation first: ' + vStr + ' = ' + S(d, kk) + '.',
         'When multiplying powers of ten, ADD the exponents: ' + pow10(kk) + ' × ' + pow10(e) + ' = 10<sup>(' + kk + ') + (' + e + ')</sup>.'],
       solution: step('Step 1: Rewrite the coefficient in proper scientific notation', 'Move the decimal point in ' + vStr + ' so that only one nonzero digit is in front of it: ' + vStr + ' = ' + S(d, kk) + (kk > 0 ? ' (decimal moved ' + kk + ' places to the LEFT → exponent +' + kk + ')' : ' (decimal moved ' + (-kk) + ' places to the RIGHT → exponent ' + MINUS + (-kk) + ')') + '.')
-        + step('Step 2: Combine the powers of ten', eqn(vStr + ' × ' + pow10(e) + ' = ' + mant(d) + ' × ' + pow10(kk) + ' × ' + pow10(e) + ' = ' + mant(d) + ' × 10<sup>(' + kk + ') + (' + e + ')</sup> = <b>' + S(d, p) + '</b>'))
+        + step('Step 2: Combine the powers of ten (product rule)', lawBox([LAW_PROD]) + eqn(vStr + ' × ' + pow10(e) + ' = ' + mant(d) + ' × ' + pow10(kk) + ' × ' + pow10(e)) + prodLine([kk, e]).h + eqn('= <b>' + S(d, p) + '</b>'))
         + note('Check: a smaller coefficient (' + mant(d) + ' instead of ' + vStr + ') must be balanced by a ' + (kk > 0 ? 'larger' : 'smaller') + ' exponent.'),
     };
   }
@@ -878,23 +1032,30 @@ function genQ2(R, k) {
     };
   }
   if (V === 'prefix') {
-    const pf = R.pick([PREFIX.n, PREFIX.u, PREFIX.m, PREFIX.k, PREFIX.c]);
-    const base = R.pick([{ u: 'm', w: 'meters' }, { u: 'g', w: 'grams' }, { u: 's', w: 'seconds' }, { u: 'L', w: 'liters' }]);
+    // two different prefixes from the five memorized (kilo, centi, milli, micro, nano), sometimes to the base unit
+    const bases = [{ u: 'm', w: 'meters', ps: ['k', 'c', 'm', 'u', 'n'] }, { u: 'g', w: 'grams', ps: ['k', 'c', 'm', 'u', 'n'] }, { u: 's', w: 'seconds', ps: ['m', 'u', 'n'] }, { u: 'L', w: 'liters', ps: ['k', 'c', 'm', 'u', 'n'] }, { u: 'mol', w: 'moles', ps: ['k', 'm', 'u', 'n'] }];
+    const base = R.pick(bases); const [k1, k2] = R.sample(base.ps, 2); const pf = PREFIX[k1]; const toBase = R.chance(0.3); const p2 = toBase ? null : PREFIX[k2];
+    const e2 = toBase ? 0 : p2.e; const u1 = pf.sym + base.u, u2 = toBase ? base.u : p2.sym + base.u;
+    const w2 = toBase ? base.w : p2.name + base.w;
     const d = d3(); const kk = R.pick([1, 2]);
     const vs = kk === 2 ? String(d) : (d / 10).toFixed(1);
-    const p = pf.e + kk;
-    const ds = [D(S(d, pf.e) + ' ' + base.u, 'This used the prefix value (' + pow10(pf.e) + ') but forgot to account for moving the decimal in ' + vs + '.'),
-    D(S(d, pf.e - kk) + ' ' + base.u, 'The exponent was adjusted in the wrong direction when the decimal point in ' + vs + ' was moved.'),
-    D(S(d, -p) + ' ' + base.u, 'The sign of the exponent is flipped — check whether ' + pf.name + '- makes the base unit bigger or smaller.'),
-    D(S(d, p + (pf.e < 0 ? 3 : -3)) + ' ' + base.u, 'Wrong value for the prefix ' + pf.name + '- (' + pf.sym + ' = ' + pow10(pf.e) + ').'),
-    D(S(d, p - (pf.e < 0 ? 3 : -3)) + ' ' + base.u, 'Wrong value for the prefix ' + pf.name + '- (' + pf.sym + ' = ' + pow10(pf.e) + ').')];
+    const sh = pf.e - e2, p = sh + kk;
+    const pre = x => ' ' + u2;
+    const ds = [D(S(d, sh) + pre(), 'The prefix conversion is right (' + pow10(sh) + '), but the decimal point in ' + vs + ' was not accounted for when writing proper scientific notation.'),
+      D(S(d, sh - 2 * kk + kk) + pre(), 'The exponent was adjusted in the wrong direction when the decimal point in ' + vs + ' was moved.'),
+      D(S(d, -sh + kk) + pre(), 'The conversion went the wrong way: converting to a ' + (sh > 0 ? 'SMALLER' : 'LARGER') + ' unit must give a ' + (sh > 0 ? 'LARGER' : 'SMALLER') + ' number.'),
+      D(S(d, pf.e + kk) + pre(), toBase ? 'Check the value of the prefix ' + pf.name + '-.' : 'Only the first prefix (' + pf.name + '-) was used; the second prefix (' + p2.name + '-) was ignored.'),
+      D(S(d, pf.e + e2 + kk) + pre(), toBase ? 'Check the value of the prefix ' + pf.name + '-.' : 'The powers of ten for the two prefixes were MULTIPLIED (exponents added) instead of DIVIDED.')];
+    if (toBase) { ds.push(D(S(d, p + 3) + pre(), 'Wrong value for the prefix ' + pf.name + '- (1 ' + u1 + ' = ' + pow10(pf.e) + ' ' + base.u + ').')); ds.push(D(S(d, p - 3) + pre(), 'Wrong value for the prefix ' + pf.name + '- (1 ' + u1 + ' = ' + pow10(pf.e) + ' ' + base.u + ').')); }
+    const fac = toBase ? [pfToBase(pf, base.u)] : [pfToBase(pf, base.u).map((x, i) => i === 0 ? pow10(pf.e) + ' ' + X(base.u) : x), ['1 ' + u2, pow10(e2) + ' ' + X(base.u)]];
     return {
-      cat: CAT.num, stem: 'Express ' + vs + ' ' + pf.sym + base.u + ' in ' + base.w + ' (' + base.u + ') using PROPER scientific notation.', correct: S(d, p) + ' ' + base.u, distractors: ds,
-      hints: ['Recall the prefix: 1 ' + pf.sym + base.u + ' = ' + pow10(pf.e) + ' ' + base.u + '. You can replace the prefix with its power of ten.', vs + ' ' + pf.sym + base.u + ' = ' + vs + ' × ' + pow10(pf.e) + ' ' + base.u + ' — but this is not yet PROPER scientific notation.', 'Write ' + vs + ' as ' + S(d, kk) + ', then add exponents.'],
-      solution: step('Step 1: Convert with a conversion factor', DA(vs + ' ' + X(pf.sym + base.u), [pfToBase(pf, base.u)], vs + ' × ' + pow10(pf.e) + ' ' + base.u))
-        + step('Step 2: Make it proper scientific notation', eqn(vs + ' × ' + pow10(pf.e) + ' = ' + mant(d) + ' × ' + pow10(kk) + ' × ' + pow10(pf.e) + ' = <b>' + S(d, p) + ' ' + base.u + '</b>')),
+      cat: CAT.num, stem: 'Express ' + vs + ' ' + u1 + ' in ' + w2 + ' (' + u2 + ') using PROPER scientific notation.', correct: S(d, p) + ' ' + u2, distractors: ds,
+      hints: ['Go through the base unit: ' + u1 + ' → ' + base.u + (toBase ? '' : ' → ' + u2) + '. 1 ' + u1 + ' = ' + pow10(pf.e) + ' ' + base.u + (toBase ? '' : ' and 1 ' + u2 + ' = ' + pow10(e2) + ' ' + base.u) + '.', 'Set up each conversion factor so the unit you want to cancel is on the bottom.', 'Combine the powers of ten with the laws of exponents, then write ' + vs + ' as ' + S(d, kk) + ' so the coefficient is between 1 and 10.'],
+      solution: step('Step 1: Dimensional analysis', DA(vs + ' ' + X(u1), fac, vs + ' × ' + (toBase ? pow10(pf.e) : frac(pow10(pf.e), pow10(e2))) + ' ' + u2))
+        + step('Step 2: Combine the powers of ten (laws of exponents)', lawBox(toBase ? [LAW_PROD] : [LAW_QUOT, LAW_PROD]) + (toBase ? '' : quotLine(pf.e, e2).h) + eqn(vs + ' × ' + pow10(sh) + ' = ' + mant(d) + ' × ' + pow10(kk) + ' × ' + pow10(sh)) + prodLine([kk, sh]).h + eqn('= <b>' + S(d, p) + ' ' + u2 + '</b>')),
     };
   }
+
   // light: c = λν
   const lam = R.int(380, 720); const lamS = String(lam);
   const nu = 3.00e8 / (lam * 1e-9);
@@ -924,7 +1085,7 @@ function atomCount(f) { const c = parseFormula(f); return Object.values(c).reduc
 function genQ3(R, k) {
   const V = rot(['m2n', 'atomsEl', 'n2m', 'm2n', 'atomsEl', 'n2m'], k);
   let f, nm; do { [f, nm] = R.pick(MOLEC); } while (f === 'N2'); const MM = molarMass(f); // N2 appeared on the original exam
-  const pf = R.pick([PREFIX.m, PREFIX.u, PREFIX.k, PREFIX.m, PREFIX.n]);
+  const pf = R.pick([PREFIX.m, PREFIX.u, PREFIX.k, PREFIX.c, PREFIX.n]);
   const nat = atomCount(f);
   const hintsBase = ['Plan the route before you calculate: ' + (V === 'm2n' ? pf.sym + 'g → g → mol → molecules' : 'molecules → mol → g → ' + pf.sym + 'g') + '.', 'Prefix: 1 ' + pf.sym + 'g = ' + pow10(pf.e) + ' g. Molar mass of ' + F(f) + ' = ' + mmStr(f) + ' g/mol.', 'Avogadro’s number: 1 mol = 6.022 × 10<sup>23</sup> molecules. Arrange each factor so the unit you want to get rid of is in the denominator.'];
   if (V === 'atomsEl') {
@@ -980,9 +1141,9 @@ function metalInfo(sym, rho) { return '<div class="info">Information that MIGHT 
 function genQ4(R, k) {
   const V = rot(['a2u', 'u2a', 'a2u', 'u2m'], k);
   let sym, rho; do { [sym, rho] = R.pick(METALS); } while (sym === 'Ni' && V === 'a2u'); const M = EL[sym].mass; const name = elName(sym);
-  const pf = R.pick([PREFIX.u, PREFIX.m, PREFIX.n, PREFIX.u]);
+  const pf = R.pick([PREFIX.u, PREFIX.m, PREFIX.n, PREFIX.k]);
   if (V === 'a2u') {
-    const N = R.sig(1.0, 9.99, 3) * Math.pow(10, pf.e === -9 ? R.int(13, 16) : pf.e === -6 ? R.int(16, 19) : R.int(19, 22));
+    const N = R.sig(1.0, 9.99, 3) * Math.pow(10, pf.e === -9 ? R.int(13, 16) : pf.e === -6 ? R.int(16, 19) : pf.e === 3 ? R.int(26, 28) : R.int(19, 22));
     const mol = N / NA, ans = mol / Math.pow(10, pf.e);
     const u = ' ' + pf.sym + 'mol';
     const ds = [D(fx(mol * Math.pow(10, pf.e), 3) + u, 'The mol → ' + pf.sym + 'mol conversion was flipped (1 ' + pf.sym + 'mol = ' + pow10(pf.e) + ' mol).'), D(fx(N * NA / Math.pow(10, pf.e), 3) + u, 'Multiplied by Avogadro’s number instead of dividing.'),
@@ -994,7 +1155,7 @@ function genQ4(R, k) {
     };
   }
   if (V === 'u2a') {
-    const x = R.sig(1.0, 99.9, 3); const xs = fx(x, 3);
+    const x = pf.e === 3 ? R.sig(0.10, 9.99, 3) : R.sig(1.0, 99.9, 3); const xs = fx(x, 3);
     const mol = x * Math.pow(10, pf.e), ans = mol * NA;
     const ds = [D(sci(x * Math.pow(10, -pf.e) * NA, 3) + ' atoms', 'The prefix conversion was flipped (1 ' + pf.sym + 'mol = ' + pow10(pf.e) + ' mol).'), D(sci(x * NA, 3) + ' atoms', 'The ' + pf.name + '- prefix was ignored.'), D(sci(mol / NA, 3) + ' atoms', 'Divided by Avogadro’s number instead of multiplying.'), D(sci(mol * NA * M, 3) + ' atoms', 'Multiplied by the atomic mass — it is not needed to go from moles to atoms.'), D(sci(mol * M / rho * NA, 3) + ' atoms', 'Used density and atomic mass unnecessarily.')];
     return {
@@ -1003,15 +1164,19 @@ function genQ4(R, k) {
       solution: step('Dimensional analysis (' + pf.sym + 'mol → mol → atoms)', DA(xs + ' ' + X(pf.sym + 'mol ' + sym), [[pow10(pf.e) + ' ' + X('mol'), '1 ' + X(pf.sym + 'mol')], ['6.022 × 10<sup>23</sup> atoms', '1 ' + X('mol')]], '<b>' + sci(ans, 3) + ' atoms</b>')) + calc(xs + ' × 1E' + pf.e + ' × 6.022E23 = ' + sciE(ans, 5)) + note('The density and atomic mass are distractors here.'),
     };
   }
-  // u2m: micromoles -> milligrams
-  const x = R.sig(10.0, 999, 3); const xs = fx(x, 3);
-  const pin = PREFIX.u, pout = PREFIX.m;
-  const g = x * 1e-6 * M; const ans = g / 1e-3;
-  const ds = [D(fx(x * 1e-6 / M / 1e-3, 3) + ' mg', 'Divided by the molar mass instead of multiplying (mol → g requires × g/mol).'), D(fx(g, 3) + ' mg', 'This is the mass in GRAMS; it was never converted to mg.'), D(fx(x * M, 3) + ' mg', 'This treats µmol as mmol (prefix values confused).'), D(fx(g / rho / 1e-3, 3) + ' mg', 'Divided by density — that gives a volume, not a mass.'), D(fx(x * 1e6 * M / 1e-3, 3) + ' mg', 'The µmol → mol conversion was flipped.')];
+  // u2m: prefixed moles -> prefixed grams (different combinations of the memorized prefixes)
+  let pin, pout, x, g, ans;
+  for (let t = 0; t < 200; t++) {
+    pin = R.pick([PREFIX.m, PREFIX.u, PREFIX.n, PREFIX.k]); pout = R.pick([PREFIX.k, PREFIX.c, PREFIX.m, PREFIX.u, PREFIX.n]);
+    x = R.sig(1.0, 999, 3); g = x * Math.pow(10, pin.e) * M; ans = g / Math.pow(10, pout.e);
+    if (ans >= 0.1 && ans < 1e5 && pin.sym !== pout.sym) break;
+  }
+  const xs = fx(x, 3), ui = pin.sym + 'mol', uo = pout.sym + 'g';
+  const ds = [D(fx(x * Math.pow(10, pin.e) / M / Math.pow(10, pout.e), 3) + ' ' + uo, 'Divided by the molar mass instead of multiplying (mol → g requires × g/mol).'), D(fx(g, 3) + ' ' + uo, 'This is the mass in GRAMS; it was never converted to ' + uo + '.'), D(fx(x * M, 3) + ' ' + uo, 'The prefixes were ignored (' + ui + ' treated as mol and ' + uo + ' as g).'), D(fx(g / rho / Math.pow(10, pout.e), 3) + ' ' + uo, 'Used the density; it is not needed to go from moles to mass.'), D(fx(g * Math.pow(10, pout.e), 3) + ' ' + uo, 'The g → ' + uo + ' conversion was flipped (1 ' + uo + ' = ' + pow10(pout.e) + ' g).'), D(fx(x * Math.pow(10, -pin.e) * M / Math.pow(10, pout.e), 3) + ' ' + uo, 'The ' + ui + ' → mol conversion was flipped (1 ' + ui + ' = ' + pow10(pin.e) + ' mol).')];
   return {
-    cat: CAT.mole, stem: 'What is the mass, in milligrams (mg), of ' + xs + ' micromoles (µmol) of ' + name + '?' + metalInfo(sym, rho), correct: fx(ans, 3) + ' mg', distractors: ds,
-    hints: ['Plan the route: µmol → mol → g → mg.', '1 µmol = 10<sup>−6</sup> mol, and 1 mg = 10<sup>−3</sup> g.', 'The molar mass of ' + name + ' is ' + EL[sym].massStr + ' g/mol (same number as the atomic mass in amu). Density is not needed.'],
-    solution: step('Dimensional analysis (µmol → mol → g → mg)', DA(xs + ' ' + X('µmol ' + sym), [[pow10(-6) + ' ' + X('mol'), '1 ' + X('µmol')], [EL[sym].massStr + ' ' + X('g'), '1 ' + X('mol')], ['1 mg', pow10(-3) + ' ' + X('g')]], '<b>' + fx(ans, 3) + ' mg</b>')) + calc(xs + ' × 1E-6 × ' + EL[sym].massStr + ' ÷ 1E-3 = ' + fx(ans, 5)),
+    cat: CAT.mole, stem: 'What is the mass, in ' + pout.name + 'grams (' + uo + '), of ' + xs + ' ' + pin.name + 'moles (' + ui + ') of ' + name + '?' + metalInfo(sym, rho), correct: fx(ans, 3) + ' ' + uo, distractors: ds,
+    hints: ['Plan the route: ' + ui + ' → mol → g → ' + uo + '.', '1 ' + ui + ' = ' + pow10(pin.e) + ' mol, and 1 ' + uo + ' = ' + pow10(pout.e) + ' g.', 'The molar mass of ' + name + ' is ' + EL[sym].massStr + ' g/mol (same number as the atomic mass in amu). Density is not needed.'],
+    solution: step('Dimensional analysis (' + ui + ' → mol → g → ' + uo + ')', DA(xs + ' ' + X(ui + ' ' + sym), [[pow10(pin.e) + ' ' + X('mol'), '1 ' + X(ui)], [EL[sym].massStr + ' ' + X('g'), '1 ' + X('mol')], ['1 ' + uo, pow10(pout.e) + ' ' + X('g')]], '<b>' + fx(ans, 3) + ' ' + uo + '</b>')) + calc(xs + ' × 1E' + pin.e + ' × ' + EL[sym].massStr + ' ÷ 1E' + pout.e + ' = ' + fx(ans, 5)) + note('Three significant figures (from ' + xs + ') → <b>' + fx(ans, 3) + ' ' + uo + '</b>.'),
   };
 }
 
@@ -1050,7 +1215,7 @@ function genQ5(R, k) {
     return {
       cat: CAT.mole, stem: 'A thin rectangular sheet of ' + name + ' measures ' + ls + ' mm × ' + ws + ' mm × ' + hs + ' mm. How many ' + name + ' atoms does it contain?' + info, correct: sci(ans, 3) + ' atoms', distractors: ds, nota, notaOK: true,
       hints: ['Find the volume (l × w × h). The dimensions are in mm, but the density is in g/cm³ — you must convert.', '1 cm = 10 mm, so 1 cm³ = (10 mm)³ = 1000 mm³. (A common mistake is to use 10 or 100.)', 'Route: mm³ → cm³ → g → mol → atoms.'],
-      solution: step('Step 1: Volume in mm³', eqn('V = ' + ls + ' mm × ' + ws + ' mm × ' + hs + ' mm = ' + fx(Vmm, 4) + ' mm<sup>3</sup>')) + step('Step 2: Dimensional analysis (mm³ → cm³ → g → mol → atoms)', DA(fx(Vmm, 4) + ' ' + X('mm<sup>3</sup>'), [['1 ' + X('cm<sup>3</sup>'), '10<sup>3</sup> ' + X('mm<sup>3</sup>')], [rho + ' ' + X('g'), '1 ' + X('cm<sup>3</sup>')], ['1 ' + X('mol'), Ms + ' ' + X('g')], ['6.022 × 10<sup>23</sup> atoms', '1 ' + X('mol')]], '<b>' + sci(ans, 3) + ' atoms</b>')) + note('1 cm = 10 mm → cube both sides → 1 cm³ = 10³ mm³ = 1000 mm³.') + calc(fx(Vmm, 6) + ' ÷ 1000 × ' + rho + ' ÷ ' + Ms + ' × 6.022E23 = ' + sciE(ans, 5)),
+      solution: step('Step 1: Volume in mm³', eqn('V = ' + ls + ' mm × ' + ws + ' mm × ' + hs + ' mm = ' + fx(Vmm, 4) + ' mm<sup>3</sup>')) + step('Step 2: Convert mm³ to cm³ (through meters)', expandUnit('mm', 3) + DA(fx(Vmm, 4) + ' ' + X('mm<sup>3</sup>'), powFactors('mm', -3, 'cm', -2, 3, 'm'), fx(Vcm, 4) + ' cm<sup>3</sup>') + note('mm → m (three times) cancels the three mm units; m → cm (three times) turns the three m units into cm. Overall 1 cm³ = 1000 mm³.')) + step('Step 3: Dimensional analysis (cm³ → g → mol → atoms)', DA(fx(Vcm, 4) + ' ' + X('cm<sup>3</sup>'), [[rho + ' ' + X('g'), '1 ' + X('cm<sup>3</sup>')], ['1 ' + X('mol'), Ms + ' ' + X('g')], ['6.022 × 10<sup>23</sup> atoms', '1 ' + X('mol')]], '<b>' + sci(ans, 3) + ' atoms</b>')) + calc(fx(Vmm, 6) + ' ÷ 1000 × ' + rho + ' ÷ ' + Ms + ' × 6.022E23 = ' + sciE(ans, 5)),
     };
   }
   const N = R.sig(1.0, 9.99, 3) * Math.pow(10, R.int(22, 24));
@@ -1072,15 +1237,12 @@ const MAINCAT = [
   { f: 'Na', name: 'sodium', q: 1 }, { f: 'K', name: 'potassium', q: 1 }, { f: 'Li', name: 'lithium', q: 1 }, { f: 'Ca', name: 'calcium', q: 2 }, { f: 'Mg', name: 'magnesium', q: 2 },
   { f: 'Ba', name: 'barium', q: 2 }, { f: 'Sr', name: 'strontium', q: 2 }, { f: 'Al', name: 'aluminum', q: 3 }, { f: 'NH4', name: 'ammonium', q: 1, poly: true },
 ];
-const POLY = [
+const POLY = [  // only the polyatomic ions students memorized
   { f: 'SO4', name: 'sulfate', q: 2, c: 'S', pf: 'SO3', pn: 'sulfite' }, { f: 'SO3', name: 'sulfite', q: 2, c: 'S', pf: 'SO4', pn: 'sulfate' },
   { f: 'NO3', name: 'nitrate', q: 1, c: 'N', pf: 'NO2', pn: 'nitrite' }, { f: 'NO2', name: 'nitrite', q: 1, c: 'N', pf: 'NO3', pn: 'nitrate' },
-  { f: 'PO4', name: 'phosphate', q: 3, c: 'P', pf: 'PO3', pn: 'phosphite' }, { f: 'CO3', name: 'carbonate', q: 2, c: 'C' },
-  { f: 'OH', name: 'hydroxide', q: 1, c: 'O' }, { f: 'MnO4', name: 'permanganate', q: 1, c: 'Mn', pf: 'MnO3', pn: 'manganate' },
-  { f: 'ClO4', name: 'perchlorate', q: 1, c: 'Cl', pf: 'ClO3', pn: 'chlorate' }, { f: 'ClO3', name: 'chlorate', q: 1, c: 'Cl', pf: 'ClO2', pn: 'chlorite' },
-  { f: 'ClO2', name: 'chlorite', q: 1, c: 'Cl', pf: 'ClO3', pn: 'chlorate' }, { f: 'ClO', name: 'hypochlorite', q: 1, c: 'Cl', pf: 'ClO2', pn: 'chlorite' },
-  { f: 'CN', name: 'cyanide', q: 1, c: 'C' }, { f: 'HCO3', name: 'hydrogen carbonate', q: 1, c: 'C' }, { f: 'HSO4', name: 'hydrogen sulfate', q: 1, c: 'S' },
-  { f: 'HPO4', name: 'hydrogen phosphate', q: 2, c: 'P' }, { f: 'H2PO4', name: 'dihydrogen phosphate', q: 1, c: 'P' },
+  { f: 'PO4', name: 'phosphate', q: 3, c: 'P' }, { f: 'CO3', name: 'carbonate', q: 2, c: 'C', pf: 'HCO3', pn: 'bicarbonate', pq: 1 },
+  { f: 'OH', name: 'hydroxide', q: 1, c: 'O' }, { f: 'MnO4', name: 'permanganate', q: 1, c: 'Mn' },
+  { f: 'ClO3', name: 'chlorate', q: 1, c: 'Cl' }, { f: 'CN', name: 'cyanide', q: 1, c: 'C' }, { f: 'HCO3', name: 'bicarbonate', q: 1, c: 'C', pf: 'CO3', pn: 'carbonate', pq: 2 },
 ];
 POLY.forEach(p => p.poly = true);
 const MONO = [{ f: 'O', name: 'oxide', q: 2 }, { f: 'S', name: 'sulfide', q: 2 }, { f: 'Cl', name: 'chloride', q: 1 }, { f: 'Br', name: 'bromide', q: 1 }, { f: 'F', name: 'fluoride', q: 1 }, { f: 'N', name: 'nitride', q: 3 }, { f: 'I', name: 'iodide', q: 1 }, { f: 'P', name: 'phosphide', q: 3 }];
@@ -1141,7 +1303,7 @@ function genQ6(R, k) {
   if (cat.f === 'Fe' && cq === 3 && an.f === 'SO4') an = POLY.find(p => p.f === 'SO3'); // avoid original-exam item
   const c = ionF(cat, cq, an); const name = catName(cat, cq, roman) + ' ' + an.name;
   const ds = [];
-  if (an.pf) { const pa = { f: an.pf, q: an.q, poly: true }; ds.push(D(F(ionF(cat, cq, pa).f), 'Wrong polyatomic ion: ' + an.name + ' is ' + anStr(an) + ', not ' + F(an.pf) + '.')); }
+  if (an.pf) { const pa = { f: an.pf, q: an.pq || an.q, poly: true }; ds.push(D(F(ionF(cat, cq, pa).f), 'Wrong polyatomic ion: ' + an.name + ' is ' + anStr(an) + ', not ' + F(an.pf) + '.')); }
   if (an.poly) ds.push(D(F(part(cat.f, cat.poly, c.nc) + part(an.c, false, c.na)), 'The polyatomic ion ' + an.name + ' (' + anStr(an) + ') was replaced by a single ' + an.c + ' atom.'));
   if (c.nc !== c.na) ds.push(D(F(part(cat.f, cat.poly, c.na) + part(an.f, an.poly, c.nc)), 'The subscripts are swapped, so the charges do not balance.'));
   if (an.poly && c.na > 1) ds.push(D(F(part(cat.f, cat.poly, c.nc) + an.f + c.na), 'Parentheses are required around a polyatomic ion when more than one is present; without them the subscript changes the ion itself.'));
@@ -1161,7 +1323,7 @@ function genQ6(R, k) {
 
 /* ---------- Q7: formula -> name ---------- */
 function genQ7(R, k) {
-  const V = rot(['mainPoly', 'tmPoly', 'cov', 'mainPoly', 'tmBin'], k);
+  const V = rot(['tmPoly', 'mainPoly', 'tmPoly', 'cov', 'tmPoly', 'tmBin'], k);
   if (V === 'cov') {
     const [e1, n1, e2, n2] = R.pick(COV); const f = covF(e1, n1, e2, n2); const name = covName(e1, n1, e2, n2);
     const ds = [D(covName(e1, n2, e2, n1), 'The prefixes are swapped between the two elements.'), D(elName(e1) + ' ' + ideName(e2), 'The prefixes are required for covalent compounds — the name must tell how many of each atom are present.'),
@@ -1176,7 +1338,7 @@ function genQ7(R, k) {
   }
   let P = pickIonic(R, V === 'mainPoly' ? 'main' : 'tm');
   let { cat, cq, an, roman } = P; if (V === 'tmBin') an = R.pick(MONO);
-  if (cat.f === 'Ba' && an.f === 'MnO4') an = POLY.find(p => p.f === 'ClO4'); // avoid original-exam item
+  if (cat.f === 'Ba' && an.f === 'MnO4') an = POLY.find(p => p.f === 'ClO3'); // avoid original-exam item
   const c = ionF(cat, cq, an); const name = catName(cat, cq, roman) + ' ' + an.name;
   const ds = [];
   if (!roman) {
@@ -1202,20 +1364,44 @@ function genQ7(R, k) {
 
 /* ---------- Q8: protons/neutrons/electrons (or average atomic mass) ---------- */
 const ISO = [['K', [39, 41], 1], ['Ca', [40, 42, 44], 2], ['Mg', [24, 25, 26], 2], ['Al', [27], 3], ['Na', [23], 1], ['S', [32, 34], -2], ['Cl', [35, 37], -1], ['Br', [79, 81], -1], ['O', [16, 18], -2], ['N', [14, 15], -3], ['Fe', [54, 56, 57], 3], ['Fe', [56, 58], 2], ['Cu', [63, 65], 2], ['Zn', [64, 66, 68], 2], ['Se', [78, 80], -2], ['I', [127], -1], ['Li', [6, 7], 1], ['Sr', [86, 88], 2], ['Ba', [136, 138], 2], ['P', [31], -3]];
-const AVG = [['Cu', 62.93, 69.15, 64.93], ['Cl', 34.97, 75.78, 36.97], ['B', 10.01, 19.90, 11.01], ['Br', 78.92, 50.69, 80.92], ['Ga', 68.93, 60.11, 70.92], ['Rb', 84.91, 72.17, 86.91], ['Ag', 106.91, 51.84, 108.90], ['Li', 6.015, 7.59, 7.016], ['Sb', 120.90, 57.21, 122.90]];
+const ISO_HEAVY = [['Sn', [116, 118, 120], 2], ['Sn', [118, 120], 4], ['Pb', [206, 207, 208], 2], ['Pb', [208], 4], ['Ag', [107, 109], 1], ['Au', [197], 3], ['Au', [197], 1], ['Hg', [199, 200, 202], 2], ['Cs', [133], 1], ['Te', [126, 128, 130], -2], ['Bi', [209], 3], ['U', [235, 238], 4], ['Tl', [203, 205], 1], ['Cd', [112, 114], 2], ['Rb', [85, 87], 1], ['Sb', [121, 123], 3], ['Pt', [194, 195], 2], ['W', [182, 184], 6], ['Ba', [137, 138], 2], ['I', [127, 131], -1]];
+const AVG = [['Cu', 62.93, 69.15, 64.93], ['Cl', 34.97, 75.78, 36.97], ['B', 10.01, 19.90, 11.01], ['Br', 78.92, 50.69, 80.92], ['Ga', 68.93, 60.11, 70.92], ['Rb', 84.91, 72.17, 86.91], ['Ag', 106.91, 51.84, 108.90], ['Li', 6.015, 7.59, 7.016], ['Sb', 120.90, 57.21, 122.90], ['Ir', 190.96, 37.30, 192.96], ['Re', 184.95, 37.40, 186.96], ['Tl', 202.97, 29.52, 204.97], ['Eu', 150.92, 47.81, 152.92], ['In', 112.90, 4.29, 114.90]];
+/* conceptual (no-math) reasoning for a two-isotope average atomic mass */
+function isoConcept(mA, mB, moreIsB, whyMore) {
+  const lo = Math.min(mA, mB), hi = Math.max(mA, mB), mid = (mA + mB) / 2, mMore = moreIsB ? mB : mA, mLess = moreIsB ? mA : mB;
+  const zone = v => v > Math.min(mid, mMore) + 1e-9 && v < Math.max(mid, mMore) - 1e-9;
+  const verdict = v => v < lo - 1e-9 || v > hi + 1e-9 ? '✗ outside the range ' + lo + '–' + hi + ' amu, so it is impossible: every atom weighs either ' + lo + ' or ' + hi + ' amu.'
+    : Math.abs(v - mid) < 0.006 ? '✗ exactly halfway; that would only happen if both isotopes were EQUALLY abundant.'
+    : Math.abs(v - mMore) < 0.006 ? '✗ this is the mass of one isotope; the less abundant isotope (' + mLess + ' amu) must pull the average away from it at least a little.'
+    : Math.abs(v - mLess) < 0.006 ? '✗ this is the mass of the LESS abundant isotope.'
+    : zone(v) ? '✓ between the halfway point (' + mid.toFixed(2) + ' amu) and the more abundant isotope (' + mMore + ' amu).'
+    : '✗ closer to ' + mLess + ' amu, the LESS abundant isotope; the average must lie closer to the MORE abundant one.';
+  return {
+    zone,
+    hints: ['Every atom of this element has a mass of either ' + mA + ' amu or ' + mB + ' amu. So where must the AVERAGE mass of all the atoms fall?', 'Which isotope is more abundant? ' + whyMore + ' The average is pulled toward the isotope that has more atoms.', 'Find the halfway point between the two masses (' + mid.toFixed(2) + ' amu). The answer must lie between that halfway point and ' + mMore + ' amu.'],
+    solution: step('Step 1: The average must lie BETWEEN the two isotope masses', 'Every atom of this element weighs either ' + lo + ' amu or ' + hi + ' amu, so the average of all the atoms cannot be lower than ' + lo + ' amu or higher than ' + hi + ' amu.')
+      + step('Step 2: The average lies closer to the MORE abundant isotope', whyMore + ' Because there are more atoms of the ' + mMore + ' amu isotope, they “pull” the average toward ' + mMore + ' amu. If the two isotopes were equally common, the average would be exactly halfway, ' + mid.toFixed(2) + ' amu. Since they are not, the average must be between ' + mid.toFixed(2) + ' amu and ' + mMore + ' amu.' + note('The more lopsided the abundances are, the closer the average gets to the more abundant isotope.'))
+      + step('Step 3: Check each answer choice', '%OPTWORK%'),
+    optWork: raws => '<ul>' + raws.map(r => '<li><b>' + r.h + '</b>: ' + verdict(r.v) + '</li>').join('') + '</ul>',
+  };
+}
 function genQ8(R, k) {
   const V = rot(['name', 'symbol', 'name', 'avg'], k);
   if (V === 'avg') {
     const [sym, m1, a1, m2] = R.pick(AVG); const a2 = 100 - a1;
     const avg = m1 * a1 / 100 + m2 * a2 / 100;
-    const ds = [D(fx((m1 + m2) / 2, 4) + ' amu', 'This is a simple average; the isotopes must be weighted by their abundances.'), D(fx(m1 * a2 / 100 + m2 * a1 / 100, 4) + ' amu', 'The abundances were matched to the wrong isotopes.'), D(fx(m1 * a1 + m2 * a2, 4) + ' amu', 'The percentages must be converted to decimal fractions (divide by 100).'), D(fx(a1 > 50 ? m1 : m2, 4) + ' amu', 'This is just the mass of the more abundant isotope; the average must include both isotopes.')];
+    const C = isoConcept(m1, m2, a2 > a1, 'The ' + (a1 > a2 ? m1 : m2) + ' amu isotope makes up ' + Math.max(a1, a2).toFixed(2) + '% of the atoms, while the ' + (a1 > a2 ? m2 : m1) + ' amu isotope makes up only ' + Math.min(a1, a2).toFixed(2) + '%.');
+    const cand = [[(m1 + m2) / 2, 'This is exactly halfway between the two masses; that would only be correct if both isotopes were equally abundant.'], [m1 * a2 / 100 + m2 * a1 / 100, 'This is closer to the LESS abundant isotope; the average must be closer to the MORE abundant isotope.'], [m1 * a1 + m2 * a2, 'This is far outside the range of the two isotope masses, which is impossible for an average.'], [a1 > 50 ? m1 : m2, 'This is just the mass of the more abundant isotope; the less abundant isotope must pull the average away from it a little.'], [EL[sym].z, 'This is outside the range of the two isotope masses (it is the atomic number of this element).']];
+    const ds = cand.filter(([v]) => !C.zone(v)).map(([v, why]) => D(fx(v, 4) + ' amu', why));
+    const rawMap = {}; [[avg, fx(avg, 4) + ' amu']].concat(cand.map(([v]) => [v, fx(v, 4) + ' amu'])).forEach(([v, h]) => rawMap[h] = { v, h });
     return {
       cat: CAT.atom, stem: 'An element has two naturally occurring isotopes: one with a mass of ' + m1 + ' amu (' + a1.toFixed(2) + '% abundance) and one with a mass of ' + m2 + ' amu (' + a2.toFixed(2) + '% abundance). What is the average atomic mass of this element?', correct: fx(avg, 4) + ' amu', distractors: ds, nota: 'None of the above are correct.', notaOK: true,
-      hints: ['The average atomic mass is a WEIGHTED average: each isotope contributes in proportion to its abundance.', 'Convert each percentage to a decimal fraction (e.g., ' + a1.toFixed(2) + '% → ' + (a1 / 100).toFixed(4) + ').', 'Average = (mass₁ × fraction₁) + (mass₂ × fraction₂). The answer must lie closer to the more abundant isotope.'],
-      solution: step('Weighted average', eqn('(' + m1 + ' amu)(' + (a1 / 100).toFixed(4) + ') + (' + m2 + ' amu)(' + (a2 / 100).toFixed(4) + ') = ' + (m1 * a1 / 100).toFixed(3) + ' + ' + (m2 * a2 / 100).toFixed(3) + ' = <b>' + fx(avg, 4) + ' amu</b>') + note('Check: the answer is closer to ' + (a1 > 50 ? m1 : m2) + ' amu, the more abundant isotope. This element is ' + elName(sym) + ' (' + sym + ' on the periodic table, ' + EL[sym].massStr + ').')),
+      hints: C.hints, rawMap, optWork: C.optWork,
+      solution: C.solution + note('Real-world check: this element is ' + elName(sym) + ', and the periodic table lists its average atomic mass as ' + EL[sym].massStr + ' amu.'),
     };
   }
-  const [sym, As, q] = R.pick(ISO); let A = R.pick(As); if (sym === 'K' && A === 41) A = 39; const Z = EL[sym].z;
+
+  const [sym, As, q] = R.pick(R.chance(0.65) ? ISO_HEAVY : ISO); let A = R.pick(As); if (sym === 'K' && A === 41) A = 39; const Z = EL[sym].z;
   const p = Z, n = A - Z, e = Z - q;
   const fmt = (a, b, c) => a + ' protons, ' + b + ' neutrons, ' + c + ' electrons';
   const qs = (q > 0 ? '+' : MINUS) + Math.abs(q);
@@ -1411,18 +1597,22 @@ function lewisSolution(key, S, intro) {
   const q = S.charge;
   const nb = S.bonds.length;
   return step('Step 1: Count valence electrons', terms + (q ? (q < 0 ? ' + ' + (-q) + ' (negative charge)' : ' − ' + q + ' (positive charge)') : '') + ' = <b>' + chk.need + '</b> electrons.')
-    + step('Step 2: Build the skeleton', 'The least electronegative atom (never H) goes in the center; hydrogen is always on the outside and forms only one bond. Connect atoms with ' + nb + ' single bonds (' + 2 * nb + ' electrons).')
+    + step('Step 2: Build the skeleton', ((S.central || [0]).length > 1 ? 'Follow the order of atoms in the condensed formula (each central atom is written with the atoms bonded to it); hydrogen is always on the outside and forms only one bond.' : 'The least electronegative atom (never H) goes in the center; hydrogen is always on the outside and forms only one bond.') + ' Connect atoms with ' + nb + ' single bonds (' + 2 * nb + ' electrons).')
     + step('Step 3: Complete octets', 'Place the remaining ' + (chk.need - 2 * nb) + ' electrons as lone pairs, outer atoms first. If the central atom still lacks an octet, move lone pairs from outer atoms to form double or triple bonds.')
     + step('Step 4: Final check', 'Every atom has an octet (H has 2), C/N/O/F never exceed 8, and the total is exactly ' + chk.need + ' electrons:' + '<div class="lewisbox">' + lewisSVG(S) + '</div>');
 }
 function genQ13(R, k) {
-  const keys = ['NO3^-', 'CO3^2-', 'NO2^-', 'HCN', 'CO2', 'H2CO', 'HCO2^-', 'OCN^-', 'NO2^+', 'COCl2', 'CO', 'O3', 'N2', 'HNO', 'CN^-'];
-  const key = rot(R.shuffle(keys), k); const L = LEWIS_LIB[key]; const S = L.S;
+  const small = ['NO3^-', 'CO3^2-', 'NO2^-', 'HCN', 'CO2', 'H2CO', 'HCO2^-', 'OCN^-', 'NO2^+', 'COCl2', 'CO', 'O3', 'N2', 'HNO', 'CN^-', 'ClCN', 'CS2', 'SCN^-', 'HOCl'];
+  const big = ['CH3NO2', 'CO(NH2)2', 'CH2CHCCH', 'HCOOH', 'CH3COOH', 'CH3NH2', 'C2N2', 'CH2CHCN', 'HNCO', 'N2F2', 'CH3CHO', 'CH3COCH3', 'HCONH2', 'CH3OCH3', 'C2H4', 'CH3CN', 'N2H4'];
+  const key = rot(R.shuffle(R.chance(0.55) ? big : small), k); const L = LEWIS_LIB[key]; const S = L.S;
+  const span = Math.max(...S.atoms.map(a => a.x)) - Math.min(...S.atoms.map(a => a.x)); const sc = span >= 3.5 ? 0.46 : span >= 2.5 ? 0.52 : 0.62;
   const muts = []; const seen = new Set([sKey(S)]);
   for (const m of R.shuffle(lewisMutants(S))) { const ck = lewisCheck(m); const kk = sKey(m); if (!ck.valid && !seen.has(kk)) { seen.add(kk); muts.push({ S: m, why: ck.probs.join(' ') }); } }
-  const options = [{ h: lewisSVG(S), ok: true }].concat(muts.slice(0, 4).map(m => ({ h: lewisSVG(m.S), ok: false, why: m.why })));
+  const options = [{ h: lewisSVG(S, { scale: sc }), ok: true }].concat(muts.slice(0, 4).map(m => ({ h: lewisSVG(m.S, { scale: sc }), ok: false, why: m.why })));
+  const organic = ['CH3NO2', 'CO(NH2)2', 'CH2CHCCH', 'HCOOH', 'CH3COOH', 'CH3NH2', 'CH2CHCN', 'HNCO', 'CH3CHO', 'CH3COCH3', 'HCONH2', 'CH3OCH3', 'C2H4', 'CH3CN', 'C2N2', 'CH3OH'];
+  const fShown = key === 'CH2CHCCH' ? F('CH2CHCCH') + ' (the four carbon atoms are bonded in a row, with the H atoms around the outside)' : key === 'C2N2' ? F('NCCN') : key === 'C2H4' ? F('H2CCH2') : F(key);
   return {
-    cat: CAT.lewis, stem: 'Which Lewis dot structure below is the most reasonable representation for the ' + L.name + ', ' + F(key) + '?', options, grid: true,
+    cat: CAT.lewis, stem: organic.includes(key) ? 'Which Lewis dot structure below is the most reasonable representation for the molecule with the condensed structural formula ' + fShown + '?' : 'Which Lewis dot structure below is the most reasonable representation for ' + (/^[a-z]/.test(L.name) && !/anion|cation/.test(L.name) ? '' : 'the ') + L.name + ', ' + fShown + '?', options, grid: true,
     hints: ['Count the total valence electrons first (adjust for any charge) and check each structure’s total.', 'Every C, N, O, and F needs exactly 8 electrons around it (count both dots and bonding electrons); hydrogen needs only 2.', 'Second-row atoms (C, N, O, F) can never have MORE than 8 electrons.'],
     solution: lewisSolution(key, S),
   };
@@ -1461,14 +1651,49 @@ function simpleCentral(cel, sub, n, clp, charge) { return centralS(cel, clp, Arr
 const VSEPR_SPECIES = [
   ['AsH3', () => simpleCentral('As', 'H', 3, 1)], ['NH3', () => simpleCentral('N', 'H', 3, 1)], ['H2O', () => simpleCentral('O', 'H', 2, 2)], ['H2S', () => simpleCentral('S', 'H', 2, 2)], ['CH4', () => simpleCentral('C', 'H', 4, 0)],
   ['SiH4', () => simpleCentral('Si', 'H', 4, 0)], ['NF3', () => simpleCentral('N', 'F', 3, 1)], ['OF2', () => simpleCentral('O', 'F', 2, 2)], ['CCl4', () => simpleCentral('C', 'Cl', 4, 0)], ['PCl3', () => simpleCentral('P', 'Cl', 3, 1)],
-  ['SCl2', () => simpleCentral('S', 'Cl', 2, 2)], ['H3O^+', () => simpleCentral('O', 'H', 3, 1, 1)], ['NH4^+', () => simpleCentral('N', 'H', 4, 0, 1)], ['BF3', () => simpleCentral('B', 'F', 3, 0)],
+  ['SCl2', () => simpleCentral('S', 'Cl', 2, 2)], ['H3O^+', () => simpleCentral('O', 'H', 3, 1, 1)], ['NH4^+', () => simpleCentral('N', 'H', 4, 0, 1)], ['CF4', () => simpleCentral('C', 'F', 4, 0)], ['H2Se', () => simpleCentral('Se', 'H', 2, 2)],
   ['CO2', () => LEWIS_LIB.CO2.S], ['HCN', () => LEWIS_LIB.HCN.S], ['H2CO', () => LEWIS_LIB.H2CO.S], ['NO3^-', () => LEWIS_LIB['NO3^-'].S], ['CO3^2-', () => LEWIS_LIB['CO3^2-'].S], ['NO2^-', () => LEWIS_LIB['NO2^-'].S], ['COCl2', () => LEWIS_LIB.COCl2.S], ['NH2^-', () => simpleCentral('N', 'H', 2, 2, -1)],
+  ['CS2', () => LEWIS_LIB.CS2.S], ['ClCN', () => LEWIS_LIB.ClCN.S], ['SCN^-', () => LEWIS_LIB['SCN^-'].S], ['HOCl', () => LEWIS_LIB.HOCl.S],
 ];
-function vseprInfo(S) { const c = 0; const nb = S.bonds.filter(b => b[0] === c || b[1] === c).length; const lp = S.atoms[c].lp || 0; return { nb, lp, reg: nb + lp, mol: SHAPES[nb + ',' + lp], el: EGEO[nb + lp] }; }
+// multi-centre molecules: c = index of the atom asked about, d = how the atom is described
+
+// condensed structural formula with one atom marked (bold, with an arrow above it): e.g. 'CH2CH[C]CH'
+function condensedInline(str) { const sub = t => t.replace(/(\d+)/g, '<sub>$1</sub>'); return str.split(/(\[[^\]]+\])/).map(p => /^\[/.test(p) ? '<b><u>' + sub(p.slice(1, -1)) + '</u></b>' : sub(p)).join(''); }
+function condensed(str) {
+  const sub = t => t.replace(/(\d+)/g, '<sub>$1</sub>');
+  return '<div class="cform">' + str.split(/(\[[^\]]+\])/).map(p => /^\[/.test(p) ? '<span class="mk"><span class="arr">↓</span><b>' + sub(p.slice(1, -1)) + '</b></span>' : sub(p)).join('') + '</div>';
+}
+const L_ = k => () => LEWIS_LIB[k].S;
+const VSEPR_MULTI = [
+  { f: 'CH3NO2', S: L_('CH3NO2'), c: 0, cf: 'CH3[N]O2' },
+  { f: 'CH3NO2', S: L_('CH3NO2'), c: 1, cf: '[C]H3NO2' },
+  { f: 'CO(NH2)2', S: L_('CO(NH2)2'), c: 0, cf: '[C]O(NH2)2' },
+  { f: 'CH2CHCCH', S: L_('CH2CHCCH'), c: 1, cf: 'CH2[C]HCCH' },
+  { f: 'CH2CHCCH', S: L_('CH2CHCCH'), c: 2, cf: 'CH2CH[C]CH' },
+  { f: 'CH2CHCCH', S: L_('CH2CHCCH'), c: 0, cf: '[C]H2CHCCH' },
+  { f: 'CH3NH2', S: L_('CH3NH2'), c: 1, cf: 'CH3[N]H2' },
+  { f: 'CH3OCH3', S: L_('CH3OCH3'), c: 0, cf: 'CH3[O]CH3' },
+  { f: 'HCOOH', S: L_('HCOOH'), c: 0, cf: 'H[C]OOH' },
+  { f: 'HCOOH', S: L_('HCOOH'), c: 2, cf: 'HCO[O]H' },
+  { f: 'CH3COOH', S: L_('CH3COOH'), c: 0, cf: 'CH3[C]OOH' },
+  { f: 'CH3COOH', S: L_('CH3COOH'), c: 2, cf: '[C]H3COOH' },
+  { f: 'HNCO', S: L_('HNCO'), c: 0, cf: 'H[N]CO' },
+  { f: 'HNCO', S: L_('HNCO'), c: 1, cf: 'HN[C]O' },
+  { f: 'N2F2', S: L_('N2F2'), c: 0, cf: 'F[N]NF' },
+  { f: 'CH2CHCN', S: L_('CH2CHCN'), c: 2, cf: 'CH2CH[C]N' },
+  { f: 'CH3COCH3', S: L_('CH3COCH3'), c: 0, cf: 'CH3[C]OCH3' },
+  { f: 'N2H4', S: L_('N2H4'), c: 0, cf: 'H2[N]NH2' },
+];
+function vseprInfo(S, c) { c = c || 0; const nb = S.bonds.filter(b => b[0] === c || b[1] === c).length; const lp = S.atoms[c].lp || 0; return { nb, lp, reg: nb + lp, mol: SHAPES[nb + ',' + lp], el: EGEO[nb + lp] }; }
 function genQ15(R, k) {
   const V = rot(['drawn', 'formula', 'drawn', 'electron'], k);
-  const [f, mk] = R.pick(VSEPR_SPECIES); const S = cloneS(mk()); const I = vseprInfo(S);
-  const cel = S.atoms[0].el;
+  let f, S, ci = 0, desc = null, fdisp;
+  let cfm = null;
+  if (R.chance(0.5)) { const M = R.pick(VSEPR_MULTI); f = M.f; S = cloneS(M.S()); ci = M.c; cfm = M.cf; desc = 'marked ' + elName(S.atoms[M.c].el) + ' atom'; fdisp = condensed(M.cf.replace(/[\[\]]/g, '')); }
+  else { const P = R.pick(VSEPR_SPECIES); f = P[0]; S = cloneS(P[1]()); fdisp = F(f); }
+  const I = vseprInfo(S, ci);
+  const cel = S.atoms[ci].el; const where = desc ? 'the ' + desc : 'the central ' + elName(cel) + ' atom';
+  const span = Math.max(...S.atoms.map(a => a.x)) - Math.min(...S.atoms.map(a => a.x)); const sc = span >= 3.5 ? 0.52 : 0.62;
   const target = V === 'electron' ? I.el : I.mol;
   const all = ['linear', 'bent', 'trigonal planar', 'tetrahedral', 'trigonal pyramid', 'T-shaped', 'see-saw', 'square planar'];
   const pri = []; if (I.el !== I.mol) pri.push(V === 'electron' ? I.mol : I.el);
@@ -1480,22 +1705,22 @@ function genQ15(R, k) {
   const show = V !== 'formula';
   const q = V === 'electron' ? 'ELECTRON geometry' : 'molecular geometry';
   return {
-    cat: CAT.vsepr, stem: show ? 'What is the ' + q + ' of the central ' + elName(cel) + ' atom in the structure below (' + F(f) + ')?<div class="lewisbox">' + lewisSVG(S, { hl: 0 }) + '</div>' : 'What is the molecular geometry around the central ' + elName(cel) + ' atom in ' + F(f) + '? HINT: You’ll need to write out a reasonable Lewis dot structure first.',
+    cat: CAT.vsepr, stem: show ? (cfm ? 'What is the ' + q + ' around the highlighted ' + elName(cel) + ' atom in the Lewis structure below?<div class="lewisbox">' + lewisSVG(S, { hl: ci, scale: sc }) + '</div>' : 'What is the ' + q + ' of the central ' + elName(cel) + ' atom in the structure below (' + fdisp + ')?<div class="lewisbox">' + lewisSVG(S, { hl: ci, scale: sc }) + '</div>')
+      : (cfm ? 'What is the molecular geometry around the ' + elName(cel) + ' atom marked with the arrow (shown in <b>bold</b>) in the condensed structural formula below? HINT: You’ll need to write out a reasonable Lewis dot structure first.' + condensed(cfm) : 'What is the molecular geometry around the central ' + elName(cel) + ' atom in ' + fdisp + '? HINT: You’ll need to write out a reasonable Lewis dot structure first.'),
     options: [{ h: target, ok: true }].concat(picks.map(s => ({ h: s, ok: false, why: whyOf(s) }))),
     hints: [(show ? '' : 'Draw the Lewis structure. ') + 'Count the electron regions around the central atom: each bonded atom (single, double, or triple bond) counts as ONE region; each lone pair counts as ONE region.', 'Electron regions → electron geometry: 2 = linear, 3 = trigonal planar, 4 = tetrahedral.', V === 'electron' ? 'Electron geometry includes lone pairs as regions.' : 'For the MOLECULAR geometry, describe only where the ATOMS are (lone pairs occupy space but are not part of the shape name).'],
-    solution: (show ? '' : step('Step 1: Lewis structure', '<div class="lewisbox">' + lewisSVG(S, { hl: 0 }) + '</div>')) + step('Count electron regions on the central ' + cel, I.nb + ' bonded atom' + (I.nb > 1 ? 's' : '') + ' + ' + I.lp + ' lone pair' + (I.lp === 1 ? '' : 's') + ' = <b>' + I.reg + ' electron regions</b> → electron geometry: <b>' + I.el + '</b> (≈' + ANG[I.reg] + '°).') + step('Molecular geometry', 'With ' + I.nb + ' atoms and ' + I.lp + ' lone pair' + (I.lp === 1 ? '' : 's') + ', the molecular geometry is <b>' + I.mol + '</b>.' + (I.lp ? note('Lone pairs take up space (they push the bonded atoms closer together) but they are not counted in the name of the molecular shape.') : '')) + (V === 'electron' ? note('The question asks for the ELECTRON geometry: <b>' + I.el + '</b>.') : ''),
+    solution: (show ? '' : step('Step 1: Lewis structure', '<div class="lewisbox">' + lewisSVG(S, { hl: ci, scale: sc }) + '</div>' + (cfm ? note('The highlighted atom is the one marked with the arrow in ' + condensedInline(cfm) + '.') : ''))) + step('Count electron regions on ' + where, I.nb + ' bonded atom' + (I.nb > 1 ? 's' : '') + ' + ' + I.lp + ' lone pair' + (I.lp === 1 ? '' : 's') + ' = <b>' + I.reg + ' electron regions</b> → electron geometry: <b>' + I.el + '</b> (≈' + ANG[I.reg] + '°).') + step('Molecular geometry', 'With ' + I.nb + ' atoms and ' + I.lp + ' lone pair' + (I.lp === 1 ? '' : 's') + ', the molecular geometry is <b>' + I.mol + '</b>.' + (I.lp ? note('Lone pairs take up space (they push the bonded atoms closer together) but they are not counted in the name of the molecular shape.') : '')) + (V === 'electron' ? note('The question asks for the ELECTRON geometry: <b>' + I.el + '</b>.') : ''),
   };
 }
 const ANGLE_Q = [
   { m: 'HNNH', f: 'HNNH', a: 'N—N—H', c: 'N', nb: 2, lp: 1, S: () => LEWIS_2C.HNNH, skip: true },
-  { m: 'C2H4', f: 'C2H4 (H2C=CH2)', a: 'H—C—H', c: 'C', nb: 3, lp: 0, S: () => LEWIS_2C.C2H4 },
+  { m: 'C2H4', f: 'C2H4 (H2CCH2)', a: 'H—C—H', c: 'C', nb: 3, lp: 0, S: () => LEWIS_2C.C2H4 },
   { m: 'C2H2', f: 'C2H2 (HCCH)', a: 'H—C—C', c: 'C', nb: 2, lp: 0, S: () => LEWIS_2C.C2H2 },
   { m: 'N2H4', f: 'N2H4 (H2NNH2)', a: 'H—N—N', c: 'N', nb: 3, lp: 1, S: () => LEWIS_2C.N2H4 },
   { m: 'H2O2', f: 'H2O2 (HOOH)', a: 'H—O—O', c: 'O', nb: 2, lp: 2, S: () => LEWIS_2C.H2O2 },
   { m: 'CH3OH', f: 'CH3OH', a: 'C—O—H', c: 'O', nb: 2, lp: 2, S: () => LEWIS_2C.CH3OH },
   { m: 'CH3CN', f: 'CH3CN', a: 'C—C—N', c: 'C (the one bonded to N)', nb: 2, lp: 0, S: () => LEWIS_2C.CH3CN },
   { m: 'CH3CN', f: 'CH3CN', a: 'H—C—C', c: 'C (the one bonded to the three H atoms)', nb: 4, lp: 0, S: () => LEWIS_2C.CH3CN },
-  { m: 'BF3', f: 'BF3', a: 'F—B—F', c: 'B', nb: 3, lp: 0, S: () => simpleCentral('B', 'F', 3, 0) },
   { m: 'CO2', f: 'CO2', a: 'O—C—O', c: 'C', nb: 2, lp: 0, S: () => LEWIS_LIB.CO2.S },
   { m: 'H2CO', f: 'H2CO', a: 'H—C—H', c: 'C', nb: 3, lp: 0, S: () => LEWIS_LIB.H2CO.S },
   { m: 'CCl4', f: 'CCl4', a: 'Cl—C—Cl', c: 'C', nb: 4, lp: 0, S: () => simpleCentral('C', 'Cl', 4, 0) },
@@ -1503,15 +1728,35 @@ const ANGLE_Q = [
   { m: 'NO2^-', f: 'NO2^-', a: 'O—N—O', c: 'N', nb: 2, lp: 1, S: () => LEWIS_LIB['NO2^-'].S },
   { m: 'HCN', f: 'HCN', a: 'H—C—N', c: 'C', nb: 2, lp: 0, S: () => LEWIS_LIB.HCN.S },
   { m: 'COCl2', f: 'COCl2', a: 'Cl—C—Cl', c: 'C', nb: 3, lp: 0, S: () => LEWIS_LIB.COCl2.S },
+  { cf: 'CH3[N]O2', c: 'N', nb: 3, lp: 0, S: L_('CH3NO2'), ci: 0 },
+  { cf: '[C]H3NO2', c: 'C', nb: 4, lp: 0, S: L_('CH3NO2'), ci: 1 },
+  { cf: '[C]O(NH2)2', c: 'C', nb: 3, lp: 0, S: L_('CO(NH2)2'), ci: 0 },
+  { cf: 'CH2CH[C]CH', c: 'C', nb: 2, lp: 0, S: L_('CH2CHCCH'), ci: 2 },
+  { cf: 'CH2[C]HCCH', c: 'C', nb: 3, lp: 0, S: L_('CH2CHCCH'), ci: 1 },
+  { cf: '[C]H2CHCCH', c: 'C', nb: 3, lp: 0, S: L_('CH2CHCCH'), ci: 0 },
+  { cf: 'HCO[O]H', c: 'O', nb: 2, lp: 2, S: L_('HCOOH'), ci: 2 },
+  { cf: 'H[C]OOH', c: 'C', nb: 3, lp: 0, S: L_('HCOOH'), ci: 0 },
+  { cf: 'CH3[C]OOH', c: 'C', nb: 3, lp: 0, S: L_('CH3COOH'), ci: 0 },
+  { cf: '[C]H3COOH', c: 'C', nb: 4, lp: 0, S: L_('CH3COOH'), ci: 2 },
+  { cf: 'N[C]CN', c: 'C', nb: 2, lp: 0, S: L_('C2N2'), ci: 0 },
+  { cf: 'CH3[N]H2', c: 'N', nb: 3, lp: 1, S: L_('CH3NH2'), ci: 1 },
+  { cf: 'CH2CH[C]N', c: 'C', nb: 2, lp: 0, S: L_('CH2CHCN'), ci: 2 },
+  { cf: 'HN[C]O', c: 'C', nb: 2, lp: 0, S: L_('HNCO'), ci: 1 },
+  { cf: 'F[N]NF', c: 'N', nb: 2, lp: 1, S: L_('N2F2'), ci: 0 },
+  { m: 'HOCl', f: 'HOCl', a: 'H—O—Cl', c: 'O', nb: 2, lp: 2, S: L_('HOCl'), ci: 0 },
+  { cf: 'CH3[C]OCH3', c: 'C', nb: 3, lp: 0, S: L_('CH3COCH3'), ci: 0 },
+  { cf: 'CH3[O]CH3', c: 'O', nb: 2, lp: 2, S: L_('CH3OCH3'), ci: 0 },
+  { m: 'CS2', f: 'CS2', a: 'S—C—S', c: 'C', nb: 2, lp: 0, S: L_('CS2'), ci: 0 },
 ];
 function genQ16(R, k) {
   const Q = rot(R.shuffle(ANGLE_Q.filter(q => !q.skip)), k); const reg = Q.nb + Q.lp; const ans = ANG[reg];
-  const fHtml = Q.f.replace(/^(\S+)/, m => F(m)).replace(/\((.+)\)/, (m, g) => '(' + F(g) + ')');
+  const [fh, ...ft] = (Q.f || '').split(' '); const frest = ft.join(' ');
+  const fHtml = Q.cf ? '' : F(fh) + (frest ? ' ' + (/^\([A-Z][A-Za-z0-9=]*\)$/.test(frest) && !/[a-z]{3}/.test(frest) ? '(' + F(frest.slice(1, -1)) + ')' : frest) : '');
   const options = [180, 120, 109.5, 90, 60].map(a => ({ h: a + '<sup>o</sup>', ok: a === ans, why: a === 90 ? 'Ninety-degree angles appear only with 5 or 6 electron regions (or in flat drawings on paper, which do not show the true 3-D shape).' : a === 60 ? 'No VSEPR shape around a single central atom has 60° angles.' : 'Count the electron regions (bonded atoms + lone pairs) on the central ' + Q.c.split(' ')[0] + '; 2 → 180°, 3 → 120°, 4 → 109.5°.' }));
   return {
-    cat: CAT.vsepr, stem: 'What is the approximate ' + Q.a + ' bond angle in ' + fHtml + '? HINT: You’ll need to write out a reasonable Lewis dot structure for this substance, then use VSEPR Theory to predict the shape.', options, shuffle: false,
-    hints: ['Draw the Lewis structure and focus on the central atom of the angle (the middle atom: ' + Q.a.split('—')[1] + ').', 'Count electron regions on that atom: each bonded atom = 1 region (even a double or triple bond), each lone pair = 1 region.', '2 regions → 180°, 3 regions → 120°, 4 regions → 109.5°.'],
-    solution: step('Step 1: Lewis structure', '<div class="lewisbox">' + lewisSVG(Q.S()) + '</div>') + step('Step 2: Electron regions on the central ' + Q.c, Q.nb + ' bonded atom' + (Q.nb > 1 ? 's' : '') + ' + ' + Q.lp + ' lone pair' + (Q.lp === 1 ? '' : 's') + ' = <b>' + reg + '</b> electron regions → ' + EGEO[reg] + ' electron geometry.') + step('Step 3: Bond angle', 'A ' + EGEO[reg] + ' arrangement places the regions ≈<b>' + ans + '°</b> apart.' + (Q.lp ? note('Lone pairs repel a bit more strongly than bonds, so the real angle is slightly smaller than ' + ans + '°, but ' + ans + '° is the closest approximation.') : '')),
+    cat: CAT.vsepr, stem: Q.cf ? 'What is the approximate bond angle around the ' + elName(Q.c) + ' atom marked with the arrow (shown in <b>bold</b>) in the condensed structural formula below? (This is the angle between two of the atoms bonded to the marked atom.) HINT: You’ll need to write out a reasonable Lewis dot structure for this substance, then use VSEPR Theory to predict the shape.' + condensed(Q.cf) : 'What is the approximate ' + Q.a + ' bond angle in ' + fHtml + '? HINT: You’ll need to write out a reasonable Lewis dot structure for this substance, then use VSEPR Theory to predict the shape.', options, shuffle: false,
+    hints: [Q.cf ? 'Draw the Lewis structure and focus on the marked ' + elName(Q.c) + ' atom (the one with the arrow).' : 'Draw the Lewis structure and focus on the atom in the MIDDLE of the angle: ' + Q.c + '.', 'Count electron regions on that atom: each bonded atom = 1 region (even a double or triple bond), each lone pair = 1 region.', '2 regions → 180°, 3 regions → 120°, 4 regions → 109.5°.'],
+    solution: step('Step 1: Lewis structure', '<div class="lewisbox">' + lewisSVG(Q.S(), Q.ci != null ? { hl: Q.ci } : {}) + '</div>' + (Q.ci != null ? note(Q.cf ? 'The highlighted atom is the one marked with the arrow in ' + condensedInline(Q.cf) + '.' : 'The highlighted atom is the one in the middle of the ' + Q.a + ' angle.') : '')) + step('Step 2: Electron regions on the ' + (Q.cf ? 'marked ' + elName(Q.c) + ' atom' : 'central ' + Q.c), Q.nb + ' bonded atom' + (Q.nb > 1 ? 's' : '') + ' + ' + Q.lp + ' lone pair' + (Q.lp === 1 ? '' : 's') + ' = <b>' + reg + '</b> electron regions → ' + EGEO[reg] + ' electron geometry.') + step('Step 3: Bond angle', 'A ' + EGEO[reg] + ' arrangement places the regions ≈<b>' + ans + '°</b> apart.' + (Q.lp ? note('Lone pairs repel a bit more strongly than bonds, so the real angle is slightly smaller than ' + ans + '°, but ' + ans + '° is the closest approximation.') : '') + (Q.vsepr ? note('This is the VSEPR prediction from the Lewis structure (3 bonds + 1 lone pair on N).') : '')),
   };
 }
 
@@ -1537,7 +1782,7 @@ function genQ17(R, k) {
   return {
     cat: CAT.gas, stem: qtxt + ' Assume all samples are at the same temperature and pressure.', options, nota: true,
     hints: ['At the same temperature and pressure, the volume of a gas depends only on the number of MOLES (Avogadro’s law: V ∝ n).', V === 'densest' ? 'Gas density: d = P·MM / (R·T). At the same T and P, density depends only on molar mass.' : V === 'equalMoles' ? 'All of these samples contain the same number of moles.' : 'Convert each mass to moles: smaller molar mass → more moles.', 'Look up/compute each molar mass: ' + g.map((x, i) => F(x[0]) + ' = ' + mm[i].toFixed(2)).join(', ') + ' g/mol.'],
-    solution: step('Key idea', V === 'densest' ? 'd = P·MM/(RT): at the same T and P, the gas with the largest molar mass is the densest.' : 'At the same T and P, equal numbers of moles occupy equal volumes and contain equal numbers of molecules (Avogadro’s law: V/n = constant).') + step('Compare', molsTable) + step('Conclusion', tgt === -1 ? 'All samples have ' + nmol + ' mol of gas, so they all occupy the <b>same volume</b>.' : '<b>' + lbl(g[tgt]) + '</b> — ' + (V === 'densest' ? 'it has the largest molar mass.' : V === 'smallest' ? 'it has the largest molar mass, so the fewest moles.' : 'it has the smallest molar mass, so the most moles.')),
+    solution: step('Key idea', V === 'densest' ? 'd = P·MM/(RT): at the same T and P, the gas with the largest molar mass is the densest.' : 'At the same T and P, equal numbers of moles occupy equal volumes and contain equal numbers of molecules (Avogadro’s law: V/n = constant).') + step('Compare', (V === 'densest' || V === 'equalMoles' ? '' : 'Convert each mass to moles with dimensional analysis:' + g.map((x, i) => DA(ms.replace(' g', '') + ' ' + X('g ' + F(x[0])), [['1 mol ' + F(x[0]), mm[i].toFixed(2) + ' ' + X('g ' + F(x[0]))]], fx(mass / mm[i], 3) + ' mol ' + F(x[0]))).join('')) + molsTable) + step('Conclusion', tgt === -1 ? 'All samples have ' + nmol + ' mol of gas, so they all occupy the <b>same volume</b>.' : '<b>' + lbl(g[tgt]) + '</b> — ' + (V === 'densest' ? 'it has the largest molar mass.' : V === 'smallest' ? 'it has the largest molar mass, so the fewest moles.' : 'it has the smallest molar mass, so the most moles.')),
   };
 }
 
@@ -1711,8 +1956,8 @@ const SCAT = [
   { f: 'Cu', q: 2, name: 'copper (II)' }, { f: 'Fe', q: 3, name: 'iron (III)' }, { f: 'Zn', q: 2, name: 'zinc' }, { f: 'Al', q: 3, name: 'aluminum' }, { f: 'Ni', q: 2, name: 'nickel (II)' },
 ];
 const SAN = [
-  { f: 'NO3', q: 1, name: 'nitrate', row: 'nitrate', poly: true }, { f: 'C2H3O2', q: 1, name: 'acetate', row: 'acetate', poly: true }, { f: 'Cl', q: 1, name: 'chloride', row: 'halide' }, { f: 'Br', q: 1, name: 'bromide', row: 'halide' }, { f: 'I', q: 1, name: 'iodide', row: 'halide' },
-  { f: 'SO4', q: 2, name: 'sulfate', row: 'sulfate', poly: true }, { f: 'CrO4', q: 2, name: 'chromate', row: 'chromate', poly: true }, { f: 'S', q: 2, name: 'sulfide', row: 'sulfide' }, { f: 'OH', q: 1, name: 'hydroxide', row: 'hydroxide', poly: true },
+  { f: 'NO3', q: 1, name: 'nitrate', row: 'nitrate', poly: true }, { f: 'Cl', q: 1, name: 'chloride', row: 'halide' }, { f: 'Br', q: 1, name: 'bromide', row: 'halide' }, { f: 'I', q: 1, name: 'iodide', row: 'halide' },
+  { f: 'SO4', q: 2, name: 'sulfate', row: 'sulfate', poly: true }, { f: 'S', q: 2, name: 'sulfide', row: 'sulfide' }, { f: 'OH', q: 1, name: 'hydroxide', row: 'hydroxide', poly: true },
   { f: 'CO3', q: 2, name: 'carbonate', row: 'carbonate', poly: true }, { f: 'PO4', q: 3, name: 'phosphate', row: 'phosphate', poly: true },
 ];
 const ROWTXT = { nitrate: 'nitrate: soluble with most cations; no common precipitates', acetate: 'acetate: soluble with most cations; precipitate with Ag⁺', halide: 'fluoride/chloride/bromide/iodide: soluble with most cations; precipitates with Ag⁺, Pb²⁺/⁴⁺, Hg₂²⁺, Tl⁺', sulfate: 'sulfate: soluble with most cations; precipitates with Ba²⁺, Sr²⁺, Pb²⁺/⁴⁺, Ag⁺, Ca²⁺', chromate: 'chromate: soluble with most cations; precipitates with Ba²⁺, Sr²⁺, Pb²⁺/⁴⁺, Ag⁺', sulfide: 'sulfide/hydroxide/oxide: soluble only with NH₄⁺ and cations of columns 1 and 2; precipitates with most other cations', hydroxide: 'sulfide/hydroxide/oxide: soluble only with NH₄⁺ and cations of columns 1 and 2; precipitates with most other cations', carbonate: 'carbonate/phosphate: soluble only with NH₄⁺ and column-1 cations EXCEPT Li⁺; precipitates with most other cations', phosphate: 'carbonate/phosphate: soluble only with NH₄⁺ and column-1 cations EXCEPT Li⁺; precipitates with most other cations' };
@@ -1768,10 +2013,11 @@ function genQ22(R, k) {
   const spect = SCAT.filter(c => c.nh4 || (c.g === 1 && c.f !== 'Li'));
   let A, Dn, B, C;
   for (let t = 0; t < 500; t++) {
-    A = R.pick(pptCats); Dn = R.pick(SAN.filter(a => a.row !== 'nitrate' && a.row !== 'acetate'));
+    A = R.pick(pptCats); Dn = R.pick(SAN.filter(a => a.row !== 'nitrate'));
     if (!okPair(A, Dn) || !isInsol(A, Dn)) continue;
-    if (A.q === 4 && !['sulfate', 'chromate', 'phosphate'].includes(Dn.row)) continue;
-    B = R.pick([SAN[0], SAN[0], SAN[1], SAN[2]]); if (isInsol(A, B)) continue;
+    if (A.q === 4 && !['sulfate', 'phosphate'].includes(Dn.row)) continue;
+    const NIT = SAN.find(a => a.f === 'NO3'), CHL = SAN.find(a => a.f === 'Cl');
+    B = R.pick([NIT, NIT, NIT, CHL]); if (isInsol(A, B)) continue;
     C = R.pick(spect); if (!okPair(C, Dn) || isInsol(C, Dn) || isInsol(C, B)) continue;
     break;
   }
@@ -2032,6 +2278,17 @@ function lrPick(R, re, co) {
   }
   return null;
 }
+/* full dimensional-analysis work for "which reactant runs out first" (no shortcuts) */
+function needChain(re, co, ms, msStr) {
+  const need = (i, j) => ms[i] / molarMass(re[i]) * co[j] / co[i] * molarMass(re[j]);
+  const one = (i, j) => {
+    const nd = need(i, j);
+    return DA(msStr[i] + ' ' + X('g ' + F(re[i])), [['1 ' + X('mol ' + F(re[i])), mmStr(re[i]) + ' ' + X('g ' + F(re[i]))], [co[j] + ' ' + X('mol ' + F(re[j])), co[i] + ' ' + X('mol ' + F(re[i]))], [mmStr(re[j]) + ' g ' + F(re[j]), '1 ' + X('mol ' + F(re[j]))]], fx(nd, 4) + ' g ' + F(re[j]) + ' needed')
+      + 'We have ' + msStr[j] + ' g of ' + F(re[j]) + ', which is ' + (ms[j] >= nd ? '<b>MORE</b> than the ' + fx(nd, 4) + ' g needed. So ' + F(re[i]) + ' will run out first.' : '<b>LESS</b> than the ' + fx(nd, 4) + ' g needed. So ' + F(re[j]) + ' will run out first.');
+  };
+  return step('Step 1: How much ' + F(re[1]) + ' would ALL of the ' + F(re[0]) + ' need? (g → mol → mole ratio → g)', one(0, 1))
+    + step('Step 2: Check from the other side: how much ' + F(re[0]) + ' would ALL of the ' + F(re[1]) + ' need?', one(1, 0));
+}
 function genQ29(R, k) {
   const V = rot(['limiting', 'limiting', 'excess'], k);
   let re, pr, ctx, co, P;
@@ -2043,8 +2300,8 @@ function genQ29(R, k) {
   const alt = DA(fx(P.n1, 3) + ' ' + X('mol ' + F(re[0])), [[co[1] + ' mol ' + F(re[1]), co[0] + ' ' + X('mol ' + F(re[0]))]], fx(P.n1 * co[1] / co[0], 3) + ' mol ' + F(re[1]) + ' needed');
   return {
     cat: CAT.stoich, stem: ctx + '<br><br>What is the ' + (V === 'limiting' ? 'LIMITING reagent' : 'reactant in EXCESS') + ' if ' + P.m1 + ' g of ' + F(re[0]) + ' is mixed with ' + P.m2 + ' g of ' + F(re[1]) + ', and they react according to the balanced chemical equation below?' + eqHTML(re, pr, co) + mmRow(sp), options, nota: true,
-    hints: ['Convert the mass of EACH reactant to moles first — grams cannot be compared directly.', 'Moles alone are not enough: divide each reactant’s moles by its coefficient (or use the mole ratio to see how much of the other reactant is needed).', 'The reactant with the smaller (moles ÷ coefficient) value runs out first: it is the limiting reagent; the other is in excess.'],
-    solution: step('Step 1: Convert to moles and compare using coefficients', tbl) + step('Alternative check', 'How much ' + F(re[1]) + ' would all of the ' + F(re[0]) + ' need?' + alt + 'Available: ' + fx(P.n2, 3) + ' mol ' + F(re[1]) + ' → ' + (P.n2 > P.n1 * co[1] / co[0] ? 'MORE than needed, so ' + F(re[1]) + ' is in excess and ' + F(re[0]) + ' is limiting.' : 'LESS than needed, so ' + F(re[1]) + ' is limiting and ' + F(re[0]) + ' is in excess.')) + step('Answer', 'Limiting reagent: <b>' + F(re[lim]) + '</b>; excess reagent: <b>' + F(re[1 - lim]) + '</b>.' + ((P.n1 < P.n2) !== (P.r1 < P.r2) ? note('Trap: the reactant with fewer MOLES is not the limiting one here, because the coefficients are different.') : '')),
+    hints: ['Convert the mass of EACH reactant to moles first — grams cannot be compared directly.', 'Moles alone are not enough: divide each reactant’s moles by its coefficient (or use the mole ratio to see how much of the other reactant is needed).', 'Use dimensional analysis (g → mol → mole ratio → g) to find how much of the second reactant ALL of the first would need, then compare with what is available.'],
+    solution: needChain(re, co, [P.m1, P.m2], [String(P.m1), String(P.m2)]) + step('Step 3: Answer', 'The reactant that runs out first is the <b>limiting reagent: ' + F(re[lim]) + '</b>. The other reactant is left over, so it is in <b>excess: ' + F(re[1 - lim]) + '</b>.' + ((P.n1 < P.n2) !== (P.r1 < P.r2) ? note('Trap: the reactant with fewer MOLES is not the limiting one here, because the coefficients in the balanced equation are different.') : '') + note('You cannot compare grams of different substances directly; always go through moles and the mole ratio from the balanced equation.')),
   };
 }
 const YRXN = [
@@ -2083,7 +2340,49 @@ function genQ30(R, k) {
   };
 }
 
-const GENERATORS = [genQ1, genQ2, genQ3, genQ4, genQ5, genQ6, genQ7, genQ8, genQ9, genQ10, genQ11, genQ12, genQ13, genQ14, genQ15, genQ16, genQ17, genQ18, genQ19, genQ20, genQ21, genQ22, genQ23, genQ24, genQ25, genQ26, genQ27, genQ28, genQ29, genQ30];
+/* ---------- balancing (medium–hard), grouped with Q24–Q26 ---------- */
+const HARD_RXN = [
+  [['Ca3(PO4)2', 'SiO2', 'C'], ['CaSiO3', 'P4', 'CO']], [['Al4C3', 'H2O'], ['Al(OH)3', 'CH4']], [['Fe2(SO4)3', 'KOH'], ['K2SO4', 'Fe(OH)3']],
+  [['Ca3P2', 'H2O'], ['Ca(OH)2', 'PH3']], [['Mg3N2', 'H2O'], ['Mg(OH)2', 'NH3']], [['P4O10', 'H2O'], ['H3PO4']], [['FeS2', 'O2'], ['Fe2O3', 'SO2']],
+  [['Cu', 'HNO3'], ['Cu(NO3)2', 'NO', 'H2O']], [['Pb(NO3)2'], ['PbO', 'NO2', 'O2']], [['C3H5(NO3)3'], ['CO2', 'H2O', 'N2', 'O2']], [['Fe', 'H2O'], ['Fe3O4', 'H2']],
+  [['Si2H6', 'O2'], ['SiO2', 'H2O']], [['B2H6', 'O2'], ['B2O3', 'H2O']], [['NO2', 'H2O'], ['HNO3', 'NO']], [['Al2(SO4)3', 'Ca(OH)2'], ['Al(OH)3', 'CaSO4']],
+  [['(NH4)3PO4', 'Ba(OH)2'], ['Ba3(PO4)2', 'NH3', 'H2O']], [['Li3N', 'H2O'], ['LiOH', 'NH3']], [['Al', 'NaOH', 'H2O'], ['NaAl(OH)4', 'H2']], [['Fe2O3', 'C'], ['Fe', 'CO2']],
+  [['SiCl4', 'H2O'], ['H4SiO4', 'HCl']], [['Ca3(PO4)2', 'H2SO4'], ['CaSO4', 'H3PO4']], [['CH3NH2', 'O2'], ['CO2', 'H2O', 'N2']], [['C2H5SH', 'O2'], ['CO2', 'SO2', 'H2O']],
+  [['NH3', 'O2'], ['N2', 'H2O']], [['Al', 'Fe3O4'], ['Al2O3', 'Fe']], [['KO2', 'CO2'], ['K2CO3', 'O2']], [['Na2O2', 'H2O'], ['NaOH', 'O2']], [['H3PO4', 'Mg(OH)2'], ['Mg3(PO4)2', 'H2O']],
+  [['Fe(OH)3', 'H2SO4'], ['Fe2(SO4)3', 'H2O']], [['NaHCO3', 'H3PO4'], ['Na3PO4', 'CO2', 'H2O']], [['As2S3', 'O2'], ['As2O3', 'SO2']],
+];
+function genQBal(R, k) {
+  const V = rot(['set', 'sum', 'coef', 'set', 'sum'], k);
+  let re, pr, co;
+  const pool = rot(R.shuffle(HARD_RXN.slice()), k);
+  for (let t = 0; t < 60; t++) { [re, pr] = t === 0 ? pool : R.pick(HARD_RXN); co = balance(re, pr); if (co && Math.max(...co) >= 3 && Math.max(...co) <= 30) break; }
+  const sp = re.concat(pr), nR = re.length;
+  const setStr = c => c.slice(0, nR).join(', ') + ' → ' + c.slice(nR).join(', ');
+  const polys = ['PO4', 'SO4', 'NO3', 'OH', 'CO3', 'NH4'].filter(p => re.some(f => f.includes(p)) && pr.some(f => f.includes(p)));
+  const strategy = 'Start with an element that appears in only ONE formula on each side' + (polys.length ? '; treat polyatomic ions that appear unchanged on both sides (' + polys.map(p => F(p)).join(', ') + ') as single units' : '') + '. Balance H and O near the end, and any element that appears by itself (like ' + (sp.find(f => /^[A-Z][a-z]?\d*$/.test(f)) ? F(sp.find(f => /^[A-Z][a-z]?\d*$/.test(f))) : 'O₂') + ') LAST. If you end up with a fraction, multiply every coefficient by the denominator.';
+  const hints = ['Never change a subscript; only change the coefficients in front of formulas.', strategy, 'Check by counting every type of atom on both sides, then make sure the coefficients are the smallest possible whole numbers.'];
+  const solution = step('Strategy', strategy) + step('Balanced equation', eqHTML(re, pr, co)) + step('Atom check', atomTable(re, pr, co));
+  const sum = co.reduce((a, b) => a + b, 0);
+  if (V === 'set') {
+    const ds = []; const seen = new Set([setStr(co)]);
+    const add = (c, why) => { const s = setStr(c); if (!seen.has(s) && c.every(x => x >= 1)) { seen.add(s); ds.push(D(s, why)); } };
+    add(co.map(c => c * 2), 'Every atom balances, but these are not the SMALLEST whole-number coefficients (all of them can be divided by 2).');
+    for (let t = 0; t < 40 && ds.length < 6; t++) { const c = co.slice(); const i = R.int(0, c.length - 1); c[i] += R.pick([-1, 1, 2]); add(c, 'Not balanced: count the atoms of each element on both sides — at least one element does not match.'); }
+    const sw = co.slice(); const i = R.int(0, sw.length - 2); [sw[i], sw[i + 1]] = [sw[i + 1], sw[i]]; add(sw, 'Not balanced: these coefficients are in the wrong positions.');
+    return { cat: CAT.rxn, stem: 'Which set of coefficients properly balances the chemical equation below with the smallest whole numbers? (Coefficients are listed in order, reactants → products; a coefficient of 1 is written as 1.)' + eqHTML(re, pr, null, { blanks: true, ask: -1 }), correct: setStr(co), distractors: ds, nota: 'None of the above are correct.', notaOK: true, hints, solution: solution + step('Answer', '<b>' + setStr(co) + '</b>') };
+  }
+  if (V === 'sum') {
+    const ds = [D(String(sum * 2), 'This is the sum for coefficients that balance the atoms but are not the SMALLEST whole numbers.'), D(String(sum - co.filter(c => c === 1).length), 'Coefficients of 1 are not written, but they still count: each “invisible” 1 must be included in the sum.'), D(String(sum + 1), 'Recount: at least one element does not balance with these coefficients.'), D(String(sum - 1), 'Recount: at least one element does not balance with these coefficients.'), D(String(sum + 2), 'Recount: at least one element does not balance with these coefficients.')];
+    return { cat: CAT.rxn, stem: 'Balance the chemical equation below using the smallest whole-number coefficients. What is the SUM of all the coefficients (including any coefficients of 1)?' + eqHTML(re, pr, null, { blanks: true, ask: -1 }), correct: String(sum), distractors: ds, nota: 'None of the above are correct.', notaOK: true, hints, solution: solution + step('Answer', 'Sum = ' + co.join(' + ') + ' = <b>' + sum + '</b>') };
+  }
+  const cands = co.map((c, i) => i).filter(i => co[i] > 2); const ask = R.pick(cands.length ? cands : co.map((c, i) => i).filter(i => co[i] > 1));
+  const ans = co[ask]; const ds = [];
+  co.forEach((c, i) => { if (i !== ask && c !== ans) ds.push(D(String(c), 'This is the coefficient of ' + F(sp[i]) + ', not ' + F(sp[ask]) + '.')); });
+  ds.push(D(String(ans * 2), 'Balanced, but not with the SMALLEST whole numbers.')); ds.push(D(String(ans + 1), 'Recount the atoms on each side.')); if (ans > 2) ds.push(D(String(ans - 1), 'Recount the atoms on each side.'));
+  return { cat: CAT.rxn, stem: 'When the chemical equation below is balanced with the smallest whole-number coefficients, what is the coefficient in front of ' + F(sp[ask]) + '?' + eqHTML(re, pr, null, { blanks: true, ask }), correct: String(ans), distractors: ds, nota: 'None of the above are correct.', notaOK: true, hints, solution: solution + step('Answer', 'The coefficient on ' + F(sp[ask]) + ' is <b>' + ans + '</b>.') };
+}
+
+const GENERATORS = [genQ1, genQ2, genQ3, genQ4, genQ5, genQ6, genQ7, genQ8, genQ9, genQ10, genQ11, genQ12, genQ13, genQ14, genQ15, genQ16, genQ17, genQ18, genQ19, genQ20, genQ21, genQ22, genQ24, genQBal, genQ25, genQ26, genQ27, genQ28, genQ29, genQ30];
 
 /* ===================== MIDTERM-STYLE VARIANTS (Q1–Q5) ===================== */
 // mixer: wraps an existing slot generator with extra variant types, rotating through them across attempts
@@ -2176,49 +2475,81 @@ const Q1X = {
   calcValue(R) {
     const pat = R.pick(['mulU', 'subU', 'frac', 'frac']);
     for (let t = 0; t < 500; t++) {
-      let expr, fin, i1 = null, used, unit = '', alt = [];
+      let expr, fin, i1 = null, used, unit = '', alt = [], form = '', opSym = '';
       if (pat === 'mulU') {
-        const a = mkNum(R, R.pick(['lead', 'plain', 'trailDec'])), b = mkNum(R, R.pick(['captive', 'plain', 'trailDec']));
-        const asSci = R.chance(0.5) && b.v > 10; const bS = asSci ? sci(b.v, b.sf) : b.s;
-        const u = R.pick([['m', 'm', 'm<sup>2</sup>'], ['g', 'mL', 'g', '÷'], ['cm', 'cm', 'cm<sup>2</sup>']]);
+        // a number that tests every zero rule at once: leading (not significant), sandwiched and trailing-after-decimal (significant), e.g. 0.097090
+        const sfA = R.pick([4, 5]); let Dg = String(R.int(1, 9));
+        if (sfA === 4) Dg += '0' + R.int(1, 9) + '0'; else Dg += R.int(1, 9) + '0' + R.int(1, 9) + '0';
+        const a = measFrom(Dg, -(sfA + R.int(1, 3)), false, 'lead');
+        const b = mkNum(R, R.pick(['captive', 'plain']), sfA + 1, -R.int(0, 2));
+        const asSci = R.chance(0.6) && b.v > 10; const bS = asSci ? sci(b.v, b.sf) : b.s;
+        const u = R.pick([['m', 'm', 'm<sup>2</sup>'], ['g', 'mL', 'g/mL', '÷'], ['cm', 'cm', 'cm<sup>2</sup>'], ['mol', 'L', 'mol/L', '÷']]);
         const div = u[3] === '÷';
-        expr = a.s + ' ' + u[0] + (div ? ' ÷ ' : ' × ') + bS + ' ' + u[1]; unit = div ? 'g/mL' : u[2];
-        fin = resPrec(div ? a.v / b.v : a.v * b.v, Math.min(a.sf, b.sf)); used = [a, b];
-        alt.push([fin.v, Math.max(a.sf, b.sf), 'This keeps the MOST significant figures; × and ÷ answers keep the FEWEST.']);
+        const bPart = asSci ? '(' + bS + ' ' + u[1] + ')' : bS + ' ' + u[1];
+        expr = a.s + ' ' + u[0] + (div ? ' ÷ ' : ' × ') + bPart; unit = u[2];
+        const val = div ? a.v / b.v : a.v * b.v;
+        fin = resPrec(val, Math.min(a.sf, b.sf)); used = [a, asSci ? Object.assign({}, b, { s: bS }) : b];
+        alt.push([val, b.sf, 'This keeps the MOST significant figures; × and ÷ answers keep the FEWEST.']);
+        const zm = zeroMistake(a); if (zm && zm.sf !== a.sf) alt.push([val, Math.max(1, Math.min(zm.sf, b.sf)), 'This comes from ' + zm.why + '.']);
+        alt.push([val, Math.min(Dg.length + (-a.pl - Dg.length), b.sf), 'This counts the leading zeros in ' + a.s + ' as significant; leading zeros are only placeholders.']);
+        alt.push([val, sfA - 1, 'This drops the trailing zero in ' + a.s + '. A zero at the END of a number with a decimal point IS significant (and so is the zero sandwiched between nonzero digits).']);
       } else if (pat === 'subU') {
         const b = mkNum(R, R.pick(['plain', 'captive']), R.int(3, 4), -2);
-        const kA = R.pick(['trailNoDec', 'plain', 'trailDot']);
-        const a = kA === 'trailNoDec' ? mkNum(R, kA, R.int(2, 3), 1) : kA === 'trailDot' ? mkNum(R, kA, 3) : mkNum(R, 'plain', R.int(2, 3), -1);
+        const pla = R.pick([1, 1, 0, -1]);
+        const diff = R.float(0.35, 1.6) * Math.pow(10, R.int(Math.max(pla + 1, 0), pla + 3));
+        const Da = String(Math.round((b.v + diff) / Math.pow(10, pla)));
+        let a;
+        if (pla >= 0 && /0$/.test(Da)) { if (pla > 0) continue; a = measFrom(Da, 0, true, 'trailDot'); } else a = measFrom(Da, pla, false, pla > 0 ? 'trailNoDec' : 'plain');
         if (a.v <= b.v * 1.05) continue;
         expr = a.s + ' g − ' + b.s + ' g'; unit = 'g';
         fin = addPrec(a.v - b.v, Math.max(a.pl, b.pl)); if (!fin) continue; used = [a, b];
+        if (fin.sf === Math.min(a.sf, b.sf) || fin.sf === a.sf || fin.sf === b.sf || fin.sf === sigDigitsShown(a.v - b.v)) continue;
         alt.push([fin.v, Math.min(a.sf, b.sf), 'This applies the × ÷ rule (fewest significant figures). For subtraction, round to the least precise DECIMAL PLACE.']);
       } else {
-        const a = mkNum(R, R.pick(['plain', 'captive', 'trailDec']), R.int(4, 5));
-        const b = mkNum(R, 'plain', 2, -1), c = mkNum(R, R.pick(['plain', 'captive']), 4, -3);
-        expr = frac(a.s, b.s + ' + ' + c.s);
-        i1 = addPrec(b.v + c.v, Math.max(b.pl, c.pl)); if (!i1) continue;
-        fin = resPrec(a.v / (b.v + c.v), Math.min(a.sf, i1.sf)); used = [a, b, c];
-        alt.push([a.v / (b.v + c.v), Math.min(a.sf, b.sf, c.sf), 'This applies the × ÷ rule to the whole calculation; the sum in the denominator must be rounded by DECIMAL PLACE first (' + i1.sf + ' significant figures).']);
-        alt.push([a.v / b.v, Math.min(a.sf, b.sf), 'Only part of the denominator was used.']);
-        const den0 = Number((b.v + c.v).toFixed(Math.max(0, -i1.pl))); alt.push([a.v / den0, Math.min(a.sf, i1.sf) + 1, 'Too many significant figures: the denominator (' + i1.sf + ' sig figs) limits the answer to ' + Math.min(a.sf, i1.sf) + '.']);
+        // mixed operations: the + or − step must change the number of significant figures,
+        // so the "fewest sig figs" shortcut gives the WRONG number of digits
+        form = R.pick(['divSum', 'sumDiv', 'mulDiff', 'divDiff', 'divSum']);
+        const isSum = form === 'divSum' || form === 'sumDiv';
+        const a = mkNum(R, R.pick(['plain', 'captive', 'trailDec', 'lead']), R.int(4, 5));
+        let b, c;
+        if (isSum) { b = mkNum(R, R.pick(['plain', 'plain', 'trailDec']), 2, -1); c = mkNum(R, R.pick(['plain', 'captive']), 4, -3); }
+        else { b = mkNum(R, R.pick(['plain', 'captive', 'trailDec']), 3, -1); c = measNear(b.v - R.float(0.3, 9.6), -3); if (!c || c.v <= 0 || c.sf < 4) continue; }
+        const op = isSum ? '+' : '−', inner = b.s + ' ' + op + ' ' + c.s, iv = isSum ? b.v + c.v : b.v - c.v;
+        i1 = addPrec(iv, Math.max(b.pl, c.pl)); if (!i1 || i1.sf < 1) continue;
+        opSym = form === 'mulDiff' ? '×' : '÷';
+        const outV = form === 'sumDiv' ? iv / a.v : form === 'mulDiff' ? iv * a.v : a.v / iv;
+        expr = form === 'divSum' || form === 'divDiff' ? frac(a.s, inner) : form === 'sumDiv' ? frac(inner, a.s) : '(' + inner + ') × ' + a.s;
+        fin = resPrec(outV, Math.min(a.sf, i1.sf)); used = [a, b, c];
+        const short = Math.min(a.sf, b.sf, c.sf);
+        if (fin.sf === short || fin.sf === sigDigitsShown(outV) || fin.sf === b.sf) continue;
+        alt.push([outV, short, 'This uses the “fewest significant figures” shortcut on every number (' + short + '). The ' + (isSum ? 'addition' : 'subtraction') + ' must be done first by DECIMAL PLACE: that result has ' + i1.sf + ' significant figure' + (i1.sf > 1 ? 's' : '') + ', so the answer has ' + fin.sf + '.']);
+        const den0 = Number(iv.toFixed(Math.max(0, -i1.pl)));
+        const outR = form === 'sumDiv' ? den0 / a.v : form === 'mulDiff' ? den0 * a.v : a.v / den0;
+        if (Math.abs(outR - outV) / outV > 0.002) alt.push([outR, fin.sf, 'Rounding the ' + (isSum ? 'sum' : 'difference') + ' BEFORE the next step introduces rounding error; keep the unrounded value (' + rawStr(iv) + ') in your calculator and round only at the end.']);
+        alt.push([outV, fin.sf + 1, 'Too many significant figures: the ' + (isSum ? 'sum' : 'difference') + ' (' + i1.sf + ' sig figs) and ' + a.s + ' (' + a.sf + ') limit the answer to ' + fin.sf + '.']);
       }
       if (fin.sf < 1 || fin.sf > 5 || fin.v > 1e7 || fin.v < 1e-4) continue;
+      if (used.some(m => PLACE_NAMES[m.pl] === undefined) || (i1 && PLACE_NAMES[i1.pl] === undefined)) continue;
+      const rep = (v, n) => reportStr(v, n, resPrec(v, n).pl);
       const correct = reportStr(fin.v, fin.sf, fin.pl) + ' ' + unit;
-      const ds = [D(fx(fin.v, fin.sf + 1) + ' ' + unit, 'Too many significant figures for this calculation.'), D(fx(fin.v, Math.min(6, fin.sf + 2)) + ' ' + unit, 'This is closer to the calculator value; it must be rounded to the correct number of significant figures.')];
-      if (fin.sf > 1) ds.push(D(fx(fin.v, fin.sf - 1) + ' ' + unit, 'Too few significant figures for this calculation.'));
+      const ds = [D(rep(fin.v, fin.sf + 1) + ' ' + unit, 'Too many significant figures for this calculation.'), D(rep(fin.v, Math.min(6, fin.sf + 2)) + ' ' + unit, 'This is closer to the calculator value; it must be rounded to the correct number of significant figures.')];
+      if (fin.sf > 1) ds.push(D(rep(fin.v, fin.sf - 1) + ' ' + unit, 'Too few significant figures for this calculation.'));
       ds.push(D(reportStr(fin.v * 10, fin.sf, fin.pl + 1) + ' ' + unit, 'The decimal point is in the wrong place.')); ds.push(D(reportStr(fin.v / 10, fin.sf, fin.pl - 1) + ' ' + unit, 'The decimal point is in the wrong place.'));
-      alt.forEach(([v, n, why]) => { if (n >= 1 && n <= 6) ds.push(D(fx(v, n) + ' ' + unit, why)); });
-      const shownCorrect = correct;
+      alt.forEach(([v, n, why]) => { if (n >= 1 && n <= 6) ds.push(D(rep(v, n) + ' ' + unit, why)); });
+      const shownCorrect = correct; for (let q = ds.length - 1; q >= 0; q--) if (ds[q].h === correct) ds.splice(q, 1);
       if (ds.every(d => d.h === shownCorrect)) continue;
-      const mulRule = 'For × and ÷ keep the FEWEST significant figures; for + and − round to the least precise DECIMAL PLACE.';
+      const mulRule = 'For × and ÷ keep the FEWEST significant figures; for + and − ignore the sig-fig count and round at the place value of the last significant digit that is furthest to the LEFT.';
       let sol = step('Step 1: Significant figures in each measurement', '<ul>' + used.map(u => '<li>' + sfReason(u) + '</li>').join('') + '</ul>');
-      if (i1) sol += step('Step 2: Add in the denominator first', used[1].s + ' + ' + used[2].s + ' = ' + rawStr(i1.v) + ' → known only to the <b>' + PLACE_NAMES[i1.pl] + '</b> place → <b>' + i1.sf + '</b> significant figures.') + step('Step 3: Divide', rawStr(used[0].v) + ' ÷ ' + rawStr(i1.v) + ' = ' + rawStr(fin.v) + ' → the fewest significant figures is ' + fin.sf + '.');
-      else sol += step('Step 2: Calculate and apply the rule', rawStr(fin.v) + ' (calculator). ' + mulRule);
+      const addR = 'For + and −, look at WHERE each number\'s last significant digit is; round at the place furthest to the LEFT.';
+      if (i1) { const isSum = form === 'divSum' || form === 'sumDiv'; const [a, b, c] = used; const iv = isSum ? b.v + c.v : b.v - c.v; const w = isSum ? 'sum' : 'difference';
+        sol += step('Step 2: Do the ' + (isSum ? 'addition' : 'subtraction') + ' first (rule for + and −) — line the numbers up by place value', addTable([{ s: b.s, pl: b.pl, lbl: placeLbl(b, ' (' + b.sf + ' sig figs)') }, { s: c.s, pl: c.pl, op: isSum ? '+' : '−', lbl: placeLbl(c, ' (' + c.sf + ' sig figs)') }, { s: rawStr(iv), pl: i1.pl, kind: 'raw', lbl: 'calculator' }, { s: alignStd(iv, i1.pl), pl: i1.pl, kind: 'ans', lbl: '<b>' + w + ': ' + i1.sf + ' sig fig' + (i1.sf > 1 ? 's' : '') + '</b>' }], i1.pl) + addR + ' The ' + w + ' is known only to the <b>' + PLACE_NAMES[i1.pl] + '</b> place, so it has <b>' + i1.sf + '</b> significant figure' + (i1.sf > 1 ? 's' : '') + (i1.sf > b.sf ? ' (MORE than ' + b.s + ' has)' : ' (FEWER than either number had)') + '. Keep the unrounded value (' + rawStr(iv) + ') in your calculator; just remember it is good to ' + i1.sf + ' sig fig' + (i1.sf > 1 ? 's' : '') + '.')
+          + step('Step 3: ' + (opSym === '×' ? 'Multiply' : 'Divide') + ' (rule for × and ÷)', eqn((form === 'sumDiv' ? rawStr(iv) + ' ÷ ' + a.s : form === 'mulDiff' ? rawStr(iv) + ' × ' + a.s : a.s + ' ÷ ' + rawStr(iv)) + ' = ' + rawStr(fin.v) + ' (calculator)') + 'For × and ÷, compare the significant figures of the two numbers being combined: ' + a.s + ' has ' + a.sf + ' and the ' + w + ' has ' + i1.sf + '. The fewer is <b>' + fin.sf + '</b>, so round the calculator value to ' + fin.sf + ' significant figure' + (fin.sf > 1 ? 's' : '') + '.' + note('Shortcut trap: using the fewest sig figs among the ORIGINAL numbers (' + Math.min(a.sf, b.sf, c.sf) + ') would give ' + fx(fin.v, Math.min(a.sf, b.sf, c.sf)) + ', which has the wrong number of significant figures because it skips the + / − rule.')); }
+      else if (pat === 'subU') sol += step('Step 2: Line the numbers up by place value and subtract', addTable([{ s: used[0].s, pl: used[0].pl, lbl: placeLbl(used[0], ' (' + used[0].sf + ' sig figs)') }, { s: used[1].s, pl: used[1].pl, op: '−', lbl: placeLbl(used[1], ' (' + used[1].sf + ' sig figs)') }, { s: rawStr(fin.v), pl: fin.pl, kind: 'raw', lbl: 'calculator (' + sigDigitsShown(fin.v) + ' digits shown)' }, { s: alignStd(fin.v, fin.pl), pl: fin.pl, kind: 'ans', lbl: '<b>rounded: ' + fin.sf + ' sig fig' + (fin.sf > 1 ? 's' : '') + '</b>' }], fin.pl) + addR + ' ' + (used[0].pl > used[1].pl ? used[0].s : used[1].s) + ' g stops at the <b>' + PLACE_NAMES[fin.pl] + '</b> place, so the answer is rounded there. Notice the answer\'s number of significant figures does not match either starting number.')
+      else sol += step('Step 2: Calculate and apply the rule for × and ÷', eqn(expr.replace(/<\/?b>/g, '') + ' = ' + rawStr(fin.v) + ' (calculator)') + 'For × and ÷, the answer keeps the FEWEST significant figures: ' + used.map(u => u.s + ' has ' + u.sf).join(' and ') + ', so the answer has <b>' + fin.sf + '</b>.' + note('The zeros decide this problem: in ' + used[0].s + ' the leading zeros are NOT significant, but the zero sandwiched between nonzero digits and the trailing zero after the decimal point ARE significant.'));
       sol += step('Answer', '<b>' + correct + '</b> (' + fin.sf + ' significant figure' + (fin.sf > 1 ? 's' : '') + ')' + (fin.pl > 0 ? note('Scientific notation makes the number of significant figures unambiguous (a trailing zero without a decimal point would not be significant).') : ''));
       return {
         cat: CAT.num, stem: 'Applying all of the rules for significant figures, what is the answer to the calculation below?' + eqn(expr + ' = ?'), correct, distractors: ds, nota: 'None of the above are correct.', notaOK: true,
-        hints: ['Identify the significant figures (and last significant place) of every measurement.', mulRule, i1 ? 'Do the addition in the denominator FIRST and decide how many significant figures that sum has before dividing.' : 'Round only at the end, and write the answer so the number of significant figures is clear.'],
+        hints: ['Identify the significant figures (and last significant place) of every measurement.', mulRule, i1 ? 'Do the addition or subtraction FIRST, round it by DECIMAL PLACE (in your head), and count how many significant figures that result has. Then use THAT count with the × or ÷ rule.' : 'Round only at the end, and write the answer so the number of significant figures is clear.'],
         solution: sol,
       };
     }
@@ -2240,7 +2571,11 @@ const Q2X = {
     return {
       cat: CAT.num, stem: 'Simplify the expression below:' + eqn(expr + ' = ?'), correct: pow10(ans), distractors: ds, nota: 'None of the above are correct.', notaOK: true,
       hints: ['Multiplying powers of ten: ADD the exponents. Dividing: SUBTRACT the exponent of the denominator.', 'Be careful with negative exponents: subtracting a negative number is the same as adding.', 'Write it as one expression: 10<sup>(top exponents) − (bottom exponents)</sup>.'],
-      solution: step('Combine exponents', eqn(form === 0 ? '10<sup>(' + a + ') − (' + b + ') − (' + c + ')</sup>' : form === 1 ? '10<sup>(' + a + ') + (' + b + ') − (' + c + ')</sup>' : '10<sup>(' + a + ') − (' + b + ') + (' + c + ')</sup>') + ' = <b>' + pow10(ans) + '</b>'),
+      solution: (() => {
+        if (form === 0) { const p = prodLine([b, c]), q = quotLine(a, p.e); return step('Laws of exponents used', lawBox([LAW_PROD, LAW_QUOT])) + step('Step 1: Simplify the denominator (product rule)', p.h) + step('Step 2: Divide (quotient rule)', q.h.replace(pow10(q.e) + '</div>', '<b>' + pow10(q.e) + '</b></div>')); }
+        if (form === 1) { const p = prodLine([a, b]), q = quotLine(p.e, c); return step('Laws of exponents used', lawBox([LAW_PROD, LAW_QUOT])) + step('Step 1: Simplify the numerator (product rule)', p.h) + step('Step 2: Divide (quotient rule)', q.h.replace(pow10(q.e) + '</div>', '<b>' + pow10(q.e) + '</b></div>')); }
+        const q = quotLine(a, b), p = prodLine([q.e, c]); return step('Laws of exponents used', lawBox([LAW_QUOT, LAW_PROD])) + step('Step 1: Simplify the fraction (quotient rule)', q.h) + step('Step 2: Multiply (product rule)', p.h.replace(pow10(p.e) + '</div>', '<b>' + pow10(p.e) + '</b></div>'));
+      })(),
     };
   },
   improperToStd(R) {
@@ -2276,8 +2611,9 @@ const Q2X = {
     }
   },
   convPrefix(R) {
-    const sets = [['g', [['k', 3], ['', 0], ['m', -3], ['µ', -6], ['n', -9]]], ['m', [['k', 3], ['', 0], ['c', -2], ['m', -3], ['µ', -6], ['n', -9]]], ['L', [['', 0], ['m', -3], ['µ', -6]]], ['s', [['', 0], ['m', -3], ['µ', -6], ['n', -9]]]];
-    const [base, ps] = R.pick(sets); let [p1, p2] = R.sample(ps, 2);
+    const P5 = [['k', 3], ['c', -2], ['m', -3], ['µ', -6], ['n', -9]];
+    const sets = [['g', P5], ['m', P5], ['L', P5.filter(p => p[0] !== 'k')], ['s', P5.filter(p => p[0] !== 'k' && p[0] !== 'c')], ['mol', P5.filter(p => p[0] !== 'c')]];
+    const [base, ps] = R.pick(sets); let [p1, p2] = R.sample(ps, 2); if (R.chance(0.15)) { if (R.chance(0.5)) p1 = ['', 0]; else p2 = ['', 0]; }
     const sf = R.int(1, 3); const val = R.sig(1.1, 950, sf);
     const shift = p1[1] - p2[1]; const v = val * Math.pow(10, shift);
     const u1 = p1[0] + base, u2 = p2[0] + base;
@@ -2287,20 +2623,37 @@ const Q2X = {
     return {
       cat: CAT.num, stem: 'Convert <b>' + valS + ' ' + u1 + '</b> to ' + u2 + '.' + (R.chance(0.4) ? ' Report the answer in proper scientific notation.' : ''), correct: show(v) + ' ' + u2, distractors: ds, nota: 'None of the above are correct.', notaOK: true,
       hints: ['Go through the base unit (' + base + '): ' + u1 + ' → ' + base + ' → ' + u2 + '.', (p1[0] ? '1 ' + u1 + ' = ' + pow10(p1[1]) + ' ' + base + '. ' : '') + (p2[0] ? '1 ' + u2 + ' = ' + pow10(p2[1]) + ' ' + base + '.' : ''), 'Set up each conversion factor so the unit you want to cancel is in the denominator.'],
-      solution: step('Dimensional analysis', DA(valS + ' ' + X(u1), [p1[0] ? [pow10(p1[1]) + ' ' + X(base), '1 ' + X(u1)] : null, p2[0] ? ['1 ' + u2, pow10(p2[1]) + ' ' + X(base)] : null].filter(Boolean), '<b>' + show(v) + ' ' + u2 + '</b>')),
+      solution: step('Dimensional analysis', DA(valS + ' ' + X(u1), [p1[0] ? [pow10(p1[1]) + ' ' + X(base), '1 ' + X(u1)] : null, p2[0] ? ['1 ' + u2, pow10(p2[1]) + ' ' + X(base)] : null].filter(Boolean), '<b>' + show(v) + ' ' + u2 + '</b>')) + (p1[0] && p2[0] ? step('Combining the powers of ten (quotient rule)', lawBox([LAW_QUOT]) + quotLine(p1[1], p2[1]).h + eqn(valS + ' × ' + pow10(shift) + ' ' + u2 + ' = <b>' + show(v) + ' ' + u2 + '</b>')) : ''),
     };
   },
   convPower(R) {
-    const sets = [{ from: 'ft', to: 'in', f: 12, def: '1 ft = 12 in' }, { from: 'm', to: 'cm', f: 100, def: '1 m = 100 cm' }, { from: 'cm', to: 'mm', f: 10, def: '1 cm = 10 mm' }, { from: 'in', to: 'cm', f: 2.54, def: '1 in = 2.54 cm' }, { from: 'yd', to: 'ft', f: 3, def: '1 yd = 3 ft' }];
-    const S = R.pick(sets); const pw = R.pick([2, 3]); const rev = R.chance(0.4);
-    const sf = 3; const val = R.sig(1.5, 950, sf);
-    const fac = Math.pow(S.f, pw) ; const v = rev ? val / fac : val * fac;
-    const uA = (rev ? S.to : S.from) + '<sup>' + pw + '</sup>', uB = (rev ? S.from : S.to) + '<sup>' + pw + '</sup>';
-    const ds = [D(fx(rev ? val / S.f : val * S.f, 3) + ' ' + uB, 'The conversion factor must be ' + (pw === 2 ? 'SQUARED' : 'CUBED') + ' for ' + (pw === 2 ? 'area' : 'volume') + ' units: (' + S.def + ')<sup>' + pw + '</sup>.'), D(fx(rev ? val * fac : val / fac, 3) + ' ' + uB, 'The conversion went the wrong way.'), D(fx(rev ? val / (S.f * pw) : val * S.f * pw, 3) + ' ' + uB, 'Multiplied the factor by ' + pw + ' instead of raising it to the power ' + pw + '.'), D(fx(rev ? val / Math.pow(S.f, pw === 2 ? 3 : 2) : val * Math.pow(S.f, pw === 2 ? 3 : 2), 3) + ' ' + uB, 'Wrong power used for the conversion factor.')];
+    const pw = R.pick([2, 3]); const sup = '<sup>' + pw + '</sup>';
+    const val = R.sig(1.5, 950, 3);
+    if (R.chance(0.65)) {
+      // metric: go through the base unit (meters) as a stepping stone
+      const LIN = [['km', 3], ['m', 0], ['cm', -2], ['mm', -3], ['µm', -6]];
+      let a, b; do { [a, b] = R.sample(LIN, 2); } while (Math.abs((a[1] - b[1]) * pw) > 12);
+      const [u1, e1] = a, [u2, e2] = b; const F = Math.pow(10, e1 - e2); const v = val * Math.pow(F, pw);
+      const uA = u1 + sup, uB = u2 + sup;
+      const ds = [D(fx(val * F, 3) + ' ' + uB, 'The linear conversion was used only ONCE. ' + uA + ' = ' + Array(pw).fill(u1).join(' × ') + ', so the conversion must be applied ' + pw + ' times.'), D(fx(val / Math.pow(F, pw), 3) + ' ' + uB, 'The conversion went the wrong way: converting to a ' + (F > 1 ? 'SMALLER' : 'LARGER') + ' unit gives a ' + (F > 1 ? 'LARGER' : 'SMALLER') + ' number.'), D(fx(val * F * pw, 3) + ' ' + uB, 'Multiplied by ' + pw + ' instead of using the conversion ' + pw + ' times (raising it to the power ' + pw + ').'), D(fx(val * Math.pow(F, pw === 2 ? 3 : 2), 3) + ' ' + uB, 'Used the conversion the wrong number of times (' + (pw === 2 ? '3' : '2') + ' instead of ' + pw + ').')];
+      const steps = [e1 ? u1 + ' → m' : '', e2 ? 'm → ' + u2 : ''].filter(Boolean).join(', then ');
+      return {
+        cat: CAT.num, stem: 'Convert <b>' + fx(val, 3) + ' ' + uA + '</b> to ' + uB + '.', correct: fx(v, 3) + ' ' + uB, distractors: ds, nota: 'None of the above are correct.', notaOK: true,
+        hints: ['Write the unit out: ' + uA + ' = ' + Array(pw).fill(u1).join(' × ') + '.', 'Use meters as a stepping stone (' + steps + '): ' + [e1 ? '1 ' + u1 + ' = ' + pow10(e1) + ' m' : '', e2 ? '1 ' + u2 + ' = ' + pow10(e2) + ' m' : ''].filter(Boolean).join('; ') + '.', 'Each linear conversion factor must be used ' + pw + ' times.'],
+        solution: step('Step 1: What does ' + uA + ' mean?', expandUnit(u1, pw)) + step('Step 2: Dimensional analysis (' + steps + ', each ' + pw + ' times)', DA(fx(val, 3) + ' ' + X(uA), powFactors(u1, e1, u2, e2, pw, 'm'), '<b>' + fx(v, 3) + ' ' + uB + '</b>') + note('Each ' + u1 + ' cancels separately: ' + pw + ' factors cancel the ' + pw + ' ' + u1 + ' units in ' + uA + (e1 && e2 ? ', and then ' + pw + ' more factors turn the ' + pw + ' m units into ' + u2 + '.' : '.')) + eqn('Overall: 1 ' + uA + ' = (' + pow10(e1 - e2) + ')' + sup + ' ' + uB + ' = ' + pow10((e1 - e2) * pw) + ' ' + uB)),
+      };
+    }
+    const sets = [{ from: 'ft', to: 'in', f: 12, def: '1 ft = 12 in' }, { from: 'in', to: 'cm', f: 2.54, def: '1 in = 2.54 cm' }, { from: 'yd', to: 'ft', f: 3, def: '1 yd = 3 ft' }];
+    const S = R.pick(sets); const rev = R.chance(0.4);
+    const fac = Math.pow(S.f, pw); const v = rev ? val / fac : val * fac;
+    const u1 = rev ? S.to : S.from, u2 = rev ? S.from : S.to;
+    const uA = u1 + sup, uB = u2 + sup;
+    const ds = [D(fx(rev ? val / S.f : val * S.f, 3) + ' ' + uB, 'The linear conversion was used only ONCE; ' + uA + ' = ' + Array(pw).fill(u1).join(' × ') + ', so it must be used ' + pw + ' times.'), D(fx(rev ? val * fac : val / fac, 3) + ' ' + uB, 'The conversion went the wrong way.'), D(fx(rev ? val / (S.f * pw) : val * S.f * pw, 3) + ' ' + uB, 'Multiplied the factor by ' + pw + ' instead of using it ' + pw + ' times.'), D(fx(rev ? val / Math.pow(S.f, pw === 2 ? 3 : 2) : val * Math.pow(S.f, pw === 2 ? 3 : 2), 3) + ' ' + uB, 'Used the conversion the wrong number of times.')];
+    const lin = rev ? ['1 ' + u2, S.f + ' ' + X(u1)] : [S.f + ' ' + u2, '1 ' + X(u1)];
     return {
       cat: CAT.num, stem: 'Convert <b>' + fx(val, 3) + ' ' + uA + '</b> to ' + uB + '.<div class="info">Helpful information: ' + S.def + '</div>', correct: fx(v, 3) + ' ' + uB, distractors: ds, nota: 'None of the above are correct.', notaOK: true,
-      hints: ['The unit is ' + (pw === 2 ? 'squared' : 'cubed') + ', so the conversion factor must be ' + (pw === 2 ? 'squared' : 'cubed') + ' too.', '(' + S.def + ')<sup>' + pw + '</sup> → 1 ' + S.from + '<sup>' + pw + '</sup> = ' + fx(fac, 6) + ' ' + S.to + '<sup>' + pw + '</sup>.', 'Put the unit you are cancelling in the denominator.'],
-      solution: step('Dimensional analysis with a ' + (pw === 2 ? 'squared' : 'cubed') + ' factor', DA(fx(val, 3) + ' ' + X(uA), [rev ? ['1 ' + (S.from) + '<sup>' + pw + '</sup>', '(' + S.f + ')<sup>' + pw + '</sup> ' + X(uA)] : ['(' + S.f + ')<sup>' + pw + '</sup> ' + uB, '1 ' + X(uA)]], '<b>' + fx(v, 3) + ' ' + uB + '</b>') + note('(' + S.f + ')<sup>' + pw + '</sup> = ' + fx(fac, 6) + '. Forgetting to ' + (pw === 2 ? 'square' : 'cube') + ' the factor is the most common mistake.')),
+      hints: ['Write the unit out: ' + uA + ' = ' + Array(pw).fill(u1).join(' × ') + '.', 'Set up the linear factor (' + S.def + ') so that ' + u1 + ' cancels.', 'Use that factor ' + pw + ' times, once for each ' + u1 + '.'],
+      solution: step('Step 1: What does ' + uA + ' mean?', expandUnit(u1, pw)) + step('Step 2: Dimensional analysis (the linear factor used ' + pw + ' times)', DA(fx(val, 3) + ' ' + X(uA), Array(pw).fill(lin), '<b>' + fx(v, 3) + ' ' + uB + '</b>') + note('Using the factor ' + pw + ' times is the same as ' + (rev ? 'dividing by' : 'multiplying by') + ' (' + S.f + ')' + sup + ' = ' + fx(fac, 6) + '. Forgetting to use it ' + pw + ' times is the most common mistake.')),
     };
   },
   speed(R) {
@@ -2311,8 +2664,8 @@ const Q2X = {
     const ds = [D(fx(S.val / S.f, 3) + ' ' + S.to, 'Every conversion factor was flipped.'), D(fx(S.val * S.f * 60, 3) + ' ' + S.to, 'Only one of the two time conversions (60 min/hr, 60 s/min) was used.'), D(fx(S.val * S.f * 3600, 3) + ' ' + S.to, 'The time conversion was applied in the wrong direction.'), D(fx(S.val * (S.q === 'm/s' ? 3600 / 1000 : 1609 / 60), 3) + ' ' + S.to, 'A conversion step was skipped or used the wrong factor.')];
     return {
       cat: CAT.num, stem: S.ctx.replace('%v%', vs) + '<div class="info">HINT: ' + S.info + '</div>', correct: fx(v, 3) + ' ' + S.to, distractors: ds, nota: 'None of the above are correct.', notaOK: true,
-      hints: ['Convert the distance unit and the time unit separately, one factor at a time.', 'For the time unit in the DENOMINATOR, the hours (or seconds) must be cancelled by a factor with that unit on TOP.', 'Write out all units and make sure each one cancels.'],
-      solution: step('Dimensional analysis', DA(vs + ' ' + S.q.replace('/', '/' ).split('/')[0] + '/' + S.q.split('/')[1], S.steps, '<b>' + fx(v, 3) + ' ' + S.to + '</b>') + calc(vs + ' × ' + fx(S.f, 6) + ' = ' + fx(v, 5))),
+      hints: ['Convert the distance unit and the time unit separately, one factor at a time.', 'For the time unit in the DENOMINATOR, the hours (or seconds) must be cancelled by a factor with that unit on TOP.', 'Write the starting speed as a fraction (' + vs + ' ' + S.q.split('/')[0] + ' on top, 1 ' + S.q.split('/')[1] + ' on the bottom) so you can see which units must cancel.'],
+      solution: step('Dimensional analysis', DA([vs + ' ' + X(S.q.split('/')[0]), '1 ' + X(S.q.split('/')[1])], S.steps, '<b>' + fx(v, 3) + ' ' + S.to + '</b>') + calc(vs + ' × ' + fx(S.f, 6) + ' = ' + fx(v, 5))),
     };
   },
   wifi(R) {
@@ -2337,7 +2690,7 @@ const Q2X = {
 
 /* ---- Q3 / Q4 / Q5 extra variants ---- */
 const LIQUIDS = [['C3H6O', 'acetone', 0.791], ['C6H6', 'benzene', 0.877], ['CH4O', 'methanol', 0.792], ['C6H14', 'hexane', 0.655], ['C3H8O', 'isopropyl alcohol', 0.786], ['C2H4O2', 'acetic acid', 1.049], ['C3H8O3', 'glycerol', 1.26], ['CHCl3', 'chloroform', 1.48], ['H2O', 'water', 1.00], ['C7H8', 'toluene', 0.867], ['C2H6O', 'ethanol', 0.789]];
-const MM_COMPOUNDS = [['SO3', 'sulfur trioxide'], ['Ca(NO3)2', 'calcium nitrate'], ['Al2(SO4)3', 'aluminum sulfate'], ['(NH4)3PO4', 'ammonium phosphate'], ['Mg(OH)2', 'magnesium hydroxide'], ['C6H12O6', 'glucose'], ['Fe2(CO3)3', 'iron (III) carbonate'], ['K2Cr2O7', 'potassium dichromate'], ['Ba(ClO4)2', 'barium perchlorate'], ['C12H22O11', 'sucrose'], ['Cu(NO3)2', 'copper (II) nitrate'], ['Na3PO4', 'sodium phosphate'], ['N2O5', 'dinitrogen pentoxide'], ['(NH4)2SO4', 'ammonium sulfate']];
+const MM_COMPOUNDS = [['SO3', 'sulfur trioxide'], ['Ca(NO3)2', 'calcium nitrate'], ['Al2(SO4)3', 'aluminum sulfate'], ['(NH4)3PO4', 'ammonium phosphate'], ['Mg(OH)2', 'magnesium hydroxide'], ['C6H12O6', 'glucose'], ['Fe2(CO3)3', 'iron (III) carbonate'], ['K2Cr2O7', 'potassium dichromate'], ['Ba(ClO3)2', 'barium chlorate'], ['C12H22O11', 'sucrose'], ['Cu(NO3)2', 'copper (II) nitrate'], ['Na3PO4', 'sodium phosphate'], ['N2O5', 'dinitrogen pentoxide'], ['(NH4)2SO4', 'ammonium sulfate']];
 const Q3X = {
   molarMass(R) {
     const [f, nm] = R.pick(MM_COMPOUNDS); const c = parseFormula(f); const MM = molarMass(f);
@@ -2395,7 +2748,7 @@ const Q5X = {
     return { cat: CAT.mole, stem: 'A sample of metal has a volume of ' + fx(V, 3) + ' cm<sup>3</sup> and a mass of ' + fx(m, 3) + ' g. Calculate its density.', correct: fx(d, 3) + ' g/cm<sup>3</sup>', distractors: ds, nota: 'None of the above are correct.', notaOK: true, hints: ['Density = mass ÷ volume.', 'Units: g ÷ cm³ = g/cm³.', 'Both measurements have 3 significant figures, so the answer does too.'], solution: step('Density', eqn('D = ' + frac(fx(m, 3) + ' g', fx(V, 3) + ' cm<sup>3</sup>') + ' = <b>' + fx(d, 3) + ' g/cm<sup>3</sup></b>')) };
   },
   massFromVol(R) {
-    const [sym, rho] = R.pick(METALS); const pf = R.pick([PREFIX.u, PREFIX.m, PREFIX.k]); const V = R.sig(1.1, 9.9, 3) * Math.pow(10, pf.e === 3 ? R.int(2, 3) : R.int(-3, -1)); const g = V * rho; const ans = g / Math.pow(10, pf.e);
+    const [sym, rho] = R.pick(METALS); const pf = R.pick([PREFIX.u, PREFIX.m, PREFIX.k, PREFIX.c, PREFIX.n]); const V = roundSig(R.sig(1.1, 999, 3) * Math.pow(10, pf.e) / rho, 3); const g = V * rho; const ans = g / Math.pow(10, pf.e);
     const u = pf.sym + 'g';
     const ds = [D(fx(V / rho / Math.pow(10, pf.e), 3) + ' ' + u, 'Divided by the density; volume → mass requires MULTIPLYING by g/cm³.'), D(fx(g * Math.pow(10, pf.e), 3) + ' ' + u, 'The g → ' + u + ' conversion was flipped.'), D(fx(g, 3) + ' ' + u, 'This is the mass in GRAMS; convert it to ' + u + '.'), D(fx(V * rho * 1000 / Math.pow(10, pf.e), 3) + ' ' + u, 'Extra factor of 1000: cm³ and mL are the same size.')];
     return { cat: CAT.mole, stem: 'What is the mass in ' + pf.name + 'grams (' + u + ') of ' + sci(V, 3) + ' cm<sup>3</sup> of ' + elName(sym) + ' metal (' + sym + ')?<div class="info">HINT: ' + cap(elName(sym)) + ' has a density of ' + rho + ' g/cm<sup>3</sup>.</div>', correct: fx(ans, 3) + ' ' + u, distractors: ds, nota: 'None of the above are correct.', notaOK: true, hints: ['Route: cm³ → g (density) → ' + u + ' (prefix).', 'Density as a conversion factor: ' + rho + ' g per 1 cm³.', '1 ' + u + ' = ' + pow10(pf.e) + ' g.'], solution: step('Dimensional analysis', DA(sci(V, 3) + ' ' + X('cm<sup>3</sup>'), [[rho + ' ' + X('g'), '1 ' + X('cm<sup>3</sup>')], baseToPf(pf, 'g')], '<b>' + fx(ans, 3) + ' ' + u + '</b>')) };
@@ -2408,8 +2761,8 @@ const Q5X = {
 };
 
 /* ===================== MIDTERM-STYLE VARIANTS (Q6–Q16) ===================== */
-const IONIC_POOL = ['BaO', 'NH4F', 'Li2O', 'NH4NO3', 'CaCl2', 'K2S', 'Na3PO4', 'MgBr2', '(NH4)2SO4', 'Al2O3', 'FeCl3', 'CuSO4', 'SrI2', 'KNO2', 'NaClO', 'Ca3N2', 'NH4Cl', 'Mn3(PO4)2'];
-const COV_POOL = ['BrF3', 'SeCl2', 'PCl3', 'OF2', 'CO2', 'N2O4', 'SF6', 'CCl4', 'H2S', 'NH3', 'SiO2', 'P4O10', 'ICl', 'CS2', 'N2F4', 'SCl6', 'PBr5', 'ClO2', 'XeF4'];
+const IONIC_POOL = ['BaO', 'NH4F', 'Li2O', 'NH4NO3', 'CaCl2', 'K2S', 'Na3PO4', 'MgBr2', '(NH4)2SO4', 'Al2O3', 'FeCl3', 'CuSO4', 'SrI2', 'KNO2', 'KCN', 'Ca3N2', 'NH4Cl', 'Mn3(PO4)2'];
+const COV_POOL = ['BrF3', 'SeCl2', 'PCl3', 'OF2', 'CO2', 'N2O4', 'SF6', 'CCl4', 'H2S', 'NH3', 'SO3', 'P4O10', 'ICl', 'CS2', 'N2F4', 'SCl6', 'PBr5', 'ClO2', 'XeF4'];
 const Q6X = {
   mataType(R) {
     const askCov = R.chance(0.5);
@@ -2466,8 +2819,8 @@ const Q7X = {
     };
   },
   mataMismatch(R) {
-    const goods = [['Cu2O', 'copper (I) oxide'], ['AlN', 'aluminum nitride'], ['N2O4', 'dinitrogen tetroxide'], ['Fe(NO3)3', 'iron (III) nitrate'], ['K2SO3', 'potassium sulfite'], ['PCl5', 'phosphorus pentachloride'], ['Mg3(PO4)2', 'magnesium phosphate'], ['SnO2', 'tin (IV) oxide'], ['Ca(ClO)2', 'calcium hypochlorite'], ['CS2', 'carbon disulfide'], ['NH4HCO3', 'ammonium hydrogen carbonate'], ['Cl2O7', 'dichlorine heptoxide']];
-    const bads = [['Sr2O', 'strontium (II) oxide', 'Strontium is in column 2A, so no Roman numeral is used, and SrO balances the charges (Sr²⁺, O²⁻).'], ['Cl2Br6', 'dichlorine hexabromide', 'The halogen written first should be the less electronegative one (bromine): this compound would be named/written BrCl₃-type; dichlorine hexabromide is not a sensible formula–name pair here.'], ['FeSO3', 'iron (II) sulfate', 'SO₃²⁻ is SULFITE; iron (II) sulfate is FeSO₄.'], ['CoCl2', 'cobalt chloride', 'Cobalt has variable charge, so the name needs a Roman numeral: cobalt (II) chloride.'], ['N2O5', 'nitrogen pentoxide', 'Two N atoms require the prefix di-: dinitrogen pentoxide.'], ['MgCl', 'magnesium chloride', 'Mg²⁺ needs two Cl⁻: MgCl₂.'], ['K3N', 'potassium nitrate', 'N³⁻ is NITRIDE; potassium nitrate is KNO₃.'], ['CO', 'monocarbon monoxide', '“Mono-” is never used on the first element: carbon monoxide.'], ['Ba(OH)2', 'barium (II) hydroxide', 'Barium is in column 2A, so no Roman numeral is used.'], ['NaClO4', 'sodium chlorate', 'ClO₄⁻ is PERchlorate; sodium chlorate is NaClO₃.']].filter(b => b[0] !== 'Cl2Br6');
+    const goods = [['Cu2O', 'copper (I) oxide'], ['AlN', 'aluminum nitride'], ['N2O4', 'dinitrogen tetroxide'], ['Fe(NO3)3', 'iron (III) nitrate'], ['K2SO3', 'potassium sulfite'], ['PCl5', 'phosphorus pentachloride'], ['Mg3(PO4)2', 'magnesium phosphate'], ['SnO2', 'tin (IV) oxide'], ['Ca(ClO3)2', 'calcium chlorate'], ['CS2', 'carbon disulfide'], ['NH4HCO3', 'ammonium bicarbonate'], ['Cl2O7', 'dichlorine heptoxide']];
+    const bads = [['Sr2O', 'strontium (II) oxide', 'Strontium is in column 2A, so no Roman numeral is used, and SrO balances the charges (Sr²⁺, O²⁻).'], ['Cl2Br6', 'dichlorine hexabromide', 'The halogen written first should be the less electronegative one (bromine): this compound would be named/written BrCl₃-type; dichlorine hexabromide is not a sensible formula–name pair here.'], ['FeSO3', 'iron (II) sulfate', 'SO₃²⁻ is SULFITE; iron (II) sulfate is FeSO₄.'], ['CoCl2', 'cobalt chloride', 'Cobalt has variable charge, so the name needs a Roman numeral: cobalt (II) chloride.'], ['N2O5', 'nitrogen pentoxide', 'Two N atoms require the prefix di-: dinitrogen pentoxide.'], ['MgCl', 'magnesium chloride', 'Mg²⁺ needs two Cl⁻: MgCl₂.'], ['K3N', 'potassium nitrate', 'N³⁻ is NITRIDE; potassium nitrate is KNO₃.'], ['CO', 'monocarbon monoxide', '“Mono-” is never used on the first element: carbon monoxide.'], ['Ba(OH)2', 'barium (II) hydroxide', 'Barium is in column 2A, so no Roman numeral is used.'], ['NaNO2', 'sodium nitrate', 'NO₂⁻ is NITRITE; sodium nitrate is NaNO₃.']].filter(b => b[0] !== 'Cl2Br6');
     const nB = R.pick([1, 2, 2, 3, 0]);
     const items = R.shuffle(R.sample(bads, nB).map(b => ({ f: b[0], n: b[1], ok: true, why: b[2] })).concat(R.sample(goods, 4 - nB).map(g => ({ f: g[0], n: g[1], ok: false, why: 'Correct: ' + F(g[0]) + ' is ' + g[1] + '.' }))));
     const show = x => R.chance(0.5) ? F(x.f) + ' = ' + x.n : x.n + ' = ' + F(x.f);
@@ -2482,18 +2835,45 @@ const Q7X = {
 };
 const ATOM_TRUE = ['The nucleus takes up very little of the space inside an atom but contains most of its mass.', 'Isotopes of an element have the same number of protons but different numbers of neutrons.', 'Anions have a negative charge because they have gained electrons.', 'The identity of an element is determined by the number of protons in its nucleus.', 'A proton and a neutron have nearly the same mass.', 'An electron has roughly 1/2000 the mass of a proton.', 'Cations form when atoms lose electrons.', 'Electrons occupy most of the volume of an atom.'];
 const ATOM_FALSE = ['Protons and neutrons orbit the nucleus.', 'Electrons have about 2000 times more mass than protons or neutrons.', 'Protons have a positive charge and neutrons have a negative charge.', 'Two protons are lost when an oxygen atom becomes an oxide ion, O²⁻.', 'The Cu²⁺ ion has one more proton than the Cu⁺ ion.', 'Isotopes of an element have the same number of neutrons but different numbers of protons.', 'The identity of an element is determined by the number of electrons it contains.', 'An atom consists of two or more molecules connected together.', 'Cations form when atoms gain protons.', 'Most of the mass of an atom is found in its electrons.'];
+
+const ATOM_WHY = {
+  'The nucleus takes up very little of the space inside an atom but contains most of its mass.': 'TRUE: the protons and neutrons (nearly all of the mass) are packed into a tiny nucleus; the electrons spread out over the rest of the atom.',
+  'Isotopes of an element have the same number of protons but different numbers of neutrons.': 'TRUE: the proton count fixes the element; isotopes differ only in neutrons (and therefore mass number).',
+  'Anions have a negative charge because they have gained electrons.': 'TRUE: extra electrons (−) outnumber the protons (+), giving a negative charge.',
+  'The identity of an element is determined by the number of protons in its nucleus.': 'TRUE: the number of protons is the atomic number, which defines the element.',
+  'A proton and a neutron have nearly the same mass.': 'TRUE: each is about 1 amu.',
+  'An electron has roughly 1/2000 the mass of a proton.': 'TRUE: an electron is about 1/1836 (≈ 1/2000) the mass of a proton.',
+  'Cations form when atoms lose electrons.': 'TRUE: losing electrons (−) leaves more protons (+) than electrons, so the charge is positive.',
+  'Electrons occupy most of the volume of an atom.': 'TRUE: the nucleus is tiny; the space around it where the electrons are found makes up almost all of the volume.',
+  'Protons and neutrons orbit the nucleus.': 'FALSE: protons and neutrons are IN the nucleus; electrons are found around it.',
+  'Electrons have about 2000 times more mass than protons or neutrons.': 'FALSE: it is the reverse — electrons have about 1/2000 the mass of a proton or neutron.',
+  'Protons have a positive charge and neutrons have a negative charge.': 'FALSE: neutrons are neutral (no charge); electrons carry the negative charge.',
+  'Two protons are lost when an oxygen atom becomes an oxide ion, O²⁻.': 'FALSE: the protons never change; O²⁻ forms when oxygen GAINS two electrons.',
+  'The Cu²⁺ ion has one more proton than the Cu⁺ ion.': 'FALSE: both have 29 protons (both are copper); Cu²⁺ has one FEWER electron than Cu⁺.',
+  'Isotopes of an element have the same number of neutrons but different numbers of protons.': 'FALSE: it is the reverse — isotopes have the same number of protons but different numbers of neutrons.',
+  'The identity of an element is determined by the number of electrons it contains.': 'FALSE: the number of PROTONS determines the element; the number of electrons can change when ions form.',
+  'An atom consists of two or more molecules connected together.': 'FALSE: molecules are made of atoms, not the other way around.',
+  'Cations form when atoms gain protons.': 'FALSE: cations form when atoms LOSE ELECTRONS; the number of protons does not change.',
+  'Most of the mass of an atom is found in its electrons.': 'FALSE: almost all of the mass is in the nucleus (protons and neutrons).',
+};
 const Q8X = {
   statements(R) {
     const askTrue = R.chance(0.55);
+    const W = x => ATOM_WHY[x] || '';
+    const list = picks => '<ul>' + picks.map(([x]) => '<li><b>' + x + '</b><br>' + (/^TRUE/.test(W(x)) ? '✓ ' : '✗ ') + W(x) + '</li>').join('') + '</ul>';
+    const keyStep = step('Step 1: Key facts', '<ul><li>Nucleus: protons (+1) and neutrons (0), almost all the mass, very little volume.</li><li>Electrons (−1): about 1/2000 the mass of a proton, occupy most of the volume.</li><li>Protons define the element; gaining/losing ELECTRONS makes ions; different NEUTRONS make isotopes.</li></ul>');
     if (askTrue) {
-      const t = R.pick(ATOM_TRUE); const fs = R.sample(ATOM_FALSE, 5);
-      return { cat: CAT.atom, stem: 'Which statement below is TRUE?', correct: t, distractors: fs.map(f => D(f, 'FALSE: ' + f)), nota: 'None of the statements above are TRUE.', notaOK: true, hints: ['Protons (+) and neutrons (neutral) are in the tiny nucleus; electrons (−) occupy the space around it.', 'Protons and neutrons have about the same mass; electrons are about 2000 times lighter.', 'The number of protons identifies the element; ions differ only in electrons; isotopes differ only in neutrons.'], solution: step('Key facts', '<ul><li>Nucleus: protons (+1) and neutrons (0), almost all the mass, very little volume.</li><li>Electrons (−1): about 1/2000 the mass of a proton, occupy most of the volume.</li><li>Protons define the element; gaining/losing ELECTRONS makes ions; different NEUTRONS make isotopes.</li></ul>') + step('Answer', 'TRUE: <b>' + t + '</b>') };
+      const none = R.chance(0.15);
+      const picks = none ? R.sample(ATOM_FALSE, 4).map(x => [x, false]) : [[R.pick(ATOM_TRUE), true]].concat(R.sample(ATOM_FALSE, 3).map(x => [x, false]));
+      const options = picks.map(([x, ok]) => ({ h: x, ok, why: W(x) }));
+      options.push({ h: 'None of the statements above are TRUE.', ok: none, why: 'One of the statements above is true.' });
+      return { cat: CAT.atom, stem: 'Which statement below is TRUE?', options, nota: true, hints: ['Protons (+) and neutrons (neutral) are in the tiny nucleus; electrons (−) occupy the space around it.', 'Protons and neutrons have about the same mass; electrons are about 2000 times lighter.', 'The number of protons identifies the element; ions differ only in electrons; isotopes differ only in neutrons.'], solution: keyStep + step('Step 2: Check each statement', list(picks)) + step('Answer', none ? 'None of the four statements is true: <b>None of the statements above are TRUE</b>.' : 'The true statement is: <b>' + picks[0][0] + '</b>') };
     }
-    const f = R.pick(ATOM_FALSE); const ts = R.sample(ATOM_TRUE, 4);
-    return { cat: CAT.atom, stem: 'Which statement below is FALSE?', options: [{ h: f, ok: true }].concat(ts.map(t => ({ h: t, ok: false, why: 'This statement is TRUE.' }))), hints: ['Protons (+) and neutrons (neutral) are in the tiny nucleus; electrons (−) occupy the space around it.', 'Protons and neutrons have about the same mass; electrons are about 2000 times lighter.', 'Ions differ in electrons only; isotopes differ in neutrons only.'], solution: step('Answer', 'FALSE: <b>' + f + '</b>. Everything else listed is a correct description of atomic structure.') };
+    const f = R.pick(ATOM_FALSE); const ts = R.sample(ATOM_TRUE, 4); const picks = [[f, true]].concat(ts.map(t => [t, false]));
+    return { cat: CAT.atom, stem: 'Which statement below is FALSE?', options: picks.map(([x, ok]) => ({ h: x, ok, why: W(x) })), hints: ['Protons (+) and neutrons (neutral) are in the tiny nucleus; electrons (−) occupy the space around it.', 'Protons and neutrons have about the same mass; electrons are about 2000 times lighter.', 'The number of protons identifies the element; ions differ only in electrons; isotopes differ only in neutrons.'], solution: keyStep + step('Step 2: Check each statement', list(picks)) + step('Answer', 'The false statement is: <b>' + f + '</b>') };
   },
   sameNeutrons(R) {
-    const pairs = [['C', 'O'], ['N', 'F'], ['Cf', 'Bk'], ['Na', 'Mg'], ['S', 'Cl'], ['Ca', 'K'], ['Fe', 'Mn'], ['Br', 'Se'], ['Ne', 'Na'], ['Ar', 'K']];
+    const pairs = [['C', 'O'], ['N', 'F'], ['Cf', 'Bk'], ['S', 'Cl'], ['Fe', 'Mn'], ['Br', 'Se'], ['Pb', 'Bi'], ['Au', 'Pt'], ['Ag', 'Cd'], ['I', 'Te'], ['Sn', 'In'], ['Hg', 'Tl'], ['W', 'Re'], ['Ba', 'Cs'], ['U', 'Np'], ['Xe', 'I'], ['Rn', 'Po']];
     const [Xs, Ys] = R.pick(pairs); const Zx = EL[Xs].z, Zy = EL[Ys].z; const mY = EL[Ys].mass; let Ay = Math.round(mY) + R.int(-1, 2); if (Ys === 'K' && Ay === 41) Ay = 40;
     const askProtons = R.chance(0.25);
     if (askProtons) {
@@ -2510,8 +2890,11 @@ const Q8X = {
   abundanceRatio(R) {
     const [sym, m1, , m2] = R.pick(AVG); const ratio = R.pick([2, 3, 4, 9]); const a1 = ratio / (ratio + 1);
     const lightMore = R.chance(0.5); const f1 = lightMore ? a1 : 1 - a1; const avg = m1 * f1 + m2 * (1 - f1);
-    const ds = [D(fx((m1 + m2) / 2, 4) + ' amu', 'This is a simple average; weight each isotope by its abundance.'), D(fx(m1 * (1 - f1) + m2 * f1, 4) + ' amu', 'The abundances were assigned to the wrong isotopes.'), D(fx(m1 / ratio + m2, 4) + ' amu', 'A ' + ratio + ':1 ratio means the fractions are ' + ratio + '/' + (ratio + 1) + ' and 1/' + (ratio + 1) + '.'), D(fx(EL[sym].z, 4) + ' amu', 'This is the atomic number, not the average mass.')];
-    return { cat: CAT.atom, stem: 'An element exists as a mixture of two isotopes with masses of ' + m1 + ' amu and ' + m2 + ' amu. If the ' + (lightMore ? 'lighter' : 'heavier') + ' isotope is ' + ratio + ' times more abundant than the other, determine the approximate average atomic mass of this element.', correct: fx(avg, 4) + ' amu', distractors: ds, nota: 'None of the above are correct.', notaOK: true, hints: ['“' + ratio + ' times more abundant” means for every 1 atom of one isotope there are ' + ratio + ' of the other.', 'Fractions: ' + ratio + '/' + (ratio + 1) + ' = ' + (ratio / (ratio + 1)).toFixed(4) + ' and 1/' + (ratio + 1) + ' = ' + (1 / (ratio + 1)).toFixed(4) + '.', 'Average = Σ(isotopic mass × fractional abundance); it lies closer to the more abundant isotope.'], solution: step('Fractions', 'More abundant: ' + ratio + '/' + (ratio + 1) + '; less abundant: 1/' + (ratio + 1) + '.') + step('Weighted average', eqn('(' + m1 + ')(' + f1.toFixed(4) + ') + (' + m2 + ')(' + (1 - f1).toFixed(4) + ') = <b>' + fx(avg, 4) + ' amu</b>')) };
+    const C = isoConcept(m1, m2, !lightMore, 'The ' + (lightMore ? 'lighter (' + m1 : 'heavier (' + m2) + ' amu) isotope is ' + ratio + ' times more abundant: for every 1 atom of the other isotope there are ' + ratio + ' atoms of this one.');
+    const cand = [[(m1 + m2) / 2, 'This is exactly halfway; that would only be correct if both isotopes were equally abundant.'], [m1 * (1 - f1) + m2 * f1, 'This is closer to the LESS abundant isotope; the average must be closer to the MORE abundant one.'], [m1 / ratio + m2, 'This is outside the range of the two isotope masses, which is impossible for an average.'], [EL[sym].z, 'This is outside the range of the two isotope masses (it is the atomic number of this element).'], [lightMore ? m1 : m2, 'This is just the mass of the more abundant isotope; the other isotope must pull the average away from it a little.'], [m1 + m2, 'Adding the two masses gives a value outside the range of the isotope masses.']];
+    const ds = cand.filter(([v]) => !C.zone(v)).map(([v, why]) => D(fx(v, 4) + ' amu', why));
+    const rawMap = {}; [[avg, fx(avg, 4) + ' amu']].concat(cand.map(([v]) => [v, fx(v, 4) + ' amu'])).forEach(([v, h]) => rawMap[h] = { v, h });
+    return { cat: CAT.atom, stem: 'An element exists as a mixture of two isotopes with masses of ' + m1 + ' amu and ' + m2 + ' amu. If the ' + (lightMore ? 'lighter' : 'heavier') + ' isotope is ' + ratio + ' times more abundant than the other, determine the approximate average atomic mass of this element.', correct: fx(avg, 4) + ' amu', distractors: ds, nota: 'None of the above are correct.', notaOK: true, hints: C.hints, rawMap, optWork: C.optWork, solution: C.solution };
   },
 };
 const MAIN_VAL = { H: 1, Li: 1, Na: 1, K: 1, Rb: 1, Cs: 1, Be: 2, Mg: 2, Ca: 2, Sr: 2, Ba: 2, B: 3, Al: 3, Ga: 3, In: 3, C: 4, Si: 4, Ge: 4, Sn: 4, Pb: 4, N: 5, P: 5, As: 5, Sb: 5, O: 6, S: 6, Se: 6, Te: 6, F: 7, Cl: 7, Br: 7, I: 7, Ne: 8, Ar: 8, Kr: 8, Xe: 8 };
@@ -2547,9 +2930,30 @@ const Q10X = {
     return { cat: CAT.atom, stem: 'Which combination of quantum numbers is reasonable and allowed for an electron in an atom?', correct: fmtq(good), distractors: ds, nota: 'None of the combinations of quantum numbers above is reasonable or allowed.', notaOK: true, hints: ['n = 1, 2, 3, …', 'l = 0 … n − 1, and m<sub>l</sub> = −l … +l.', 'm<sub>s</sub> = +½ or −½ only.'], solution: step('Rules', '<ul><li>n = 1, 2, 3, …</li><li>l = 0 … n − 1</li><li>m<sub>l</sub> = −l … +l</li><li>m<sub>s</sub> = ±½</li></ul>') + step('Answer', '<b>' + fmtq(good) + '</b> satisfies every rule.') };
   },
   orbitalTrue(R) {
-    const T = ['An f orbital corresponds to the angular momentum quantum number l = 3.', 'The 5f subshell can hold up to 14 electrons.', 'There are 3 orbitals in any p subshell.', 'There are 5 orbitals in the 4d subshell.', 'An s orbital corresponds to the angular momentum quantum number l = 0.', 'The n = 3 energy level contains s, p, and d subshells.', 'Each orbital can hold at most 2 electrons.'];
-    const Fa = ['A d orbital can have the principal quantum number n = 2.', 'The 4p subshell can hold up to 24 electrons (because 4 × 6 = 24).', 'There are 6 different orbitals in the 6d subshell.', 'A p subshell contains 6 distinct orbitals.', 'An s orbital corresponds to the angular momentum quantum number l = 1.', 'The n = 2 energy level contains a d subshell.', 'The 3f subshell can hold 14 electrons.', 'The spin quantum number m<sub>s</sub> can be +1, 0, or −1.'];
-    return { cat: CAT.atom, stem: 'Which statement below is TRUE?', correct: R.pick(T), distractors: R.sample(Fa, 5).map(f => D(f, 'FALSE: ' + f)), nota: 'None of the statements above are TRUE.', notaOK: true, hints: ['s, p, d, f correspond to l = 0, 1, 2, 3, and contain 1, 3, 5, 7 orbitals.', 'Each orbital holds 2 electrons: s = 2, p = 6, d = 10, f = 14 — regardless of n.', 'A level n contains subshells with l = 0 … n − 1 (n = 2 has only s and p).'], solution: step('Key facts', '<table class="tbl"><tr><th>Subshell</th><th>l</th><th>Orbitals</th><th>Max e⁻</th><th>First n</th></tr><tr><td>s</td><td>0</td><td>1</td><td>2</td><td>1</td></tr><tr><td>p</td><td>1</td><td>3</td><td>6</td><td>2</td></tr><tr><td>d</td><td>2</td><td>5</td><td>10</td><td>3</td></tr><tr><td>f</td><td>3</td><td>7</td><td>14</td><td>4</td></tr></table>') };
+    const T = [['An f orbital corresponds to the angular momentum quantum number l = 3.', 'TRUE: the subshell letters s, p, d, f correspond to l = 0, 1, 2, 3, so f means l = 3.'],
+      ['The 5f subshell can hold up to 14 electrons.', 'TRUE: every f subshell has 7 orbitals (mₗ = −3 … +3), and each orbital holds 2 electrons: 7 × 2 = 14. The “5” (energy level) does not change this.'],
+      ['There are 3 orbitals in any p subshell.', 'TRUE: p means l = 1, so mₗ = −1, 0, +1 → 3 orbitals, no matter which energy level.'],
+      ['There are 5 orbitals in the 4d subshell.', 'TRUE: d means l = 2, so mₗ = −2, −1, 0, +1, +2 → 5 orbitals.'],
+      ['An s orbital corresponds to the angular momentum quantum number l = 0.', 'TRUE: s ↔ l = 0 (mₗ can only be 0, so there is just 1 s orbital per level).'],
+      ['The n = 3 energy level contains s, p, and d subshells.', 'TRUE: allowed l values are 0 … n − 1. For n = 3: l = 0, 1, 2 → s, p, d.'],
+      ['Each orbital can hold at most 2 electrons.', 'TRUE: the two electrons in an orbital must have opposite spins (mₛ = +½ and −½), so 2 is the maximum.']];
+    const Fa = [['A d orbital can have the principal quantum number n = 2.', 'FALSE: d means l = 2, and l can be at most n − 1. For n = 2, l can only be 0 or 1 (s or p), so d orbitals first appear at n = 3.'],
+      ['The 4p subshell can hold up to 24 electrons (because 4 × 6 = 24).', 'FALSE: a p subshell has 3 orbitals × 2 electrons = 6 electrons at ANY energy level. The 4 tells you the energy level; it is not multiplied.'],
+      ['There are 6 different orbitals in the 6d subshell.', 'FALSE: every d subshell has 5 orbitals (mₗ = −2 … +2). The 6 is the energy level, not the number of orbitals.'],
+      ['A p subshell contains 6 distinct orbitals.', 'FALSE: a p subshell has 3 orbitals; it can hold 6 ELECTRONS (3 orbitals × 2 electrons).'],
+      ['An s orbital corresponds to the angular momentum quantum number l = 1.', 'FALSE: s corresponds to l = 0; l = 1 is a p orbital.'],
+      ['The n = 2 energy level contains a d subshell.', 'FALSE: for n = 2, l = 0 or 1 only (s and p). A d subshell (l = 2) first appears at n = 3.'],
+      ['The 3f subshell can hold 14 electrons.', 'FALSE: there is no 3f subshell. An f subshell needs l = 3, so n must be at least 4 (l ≤ n − 1).'],
+      ['The spin quantum number m<sub>s</sub> can be +1, 0, or −1.', 'FALSE: the spin quantum number can only be +½ or −½.']];
+    const none = R.chance(0.15);
+    const picks = none ? R.sample(Fa, 4).map(x => [x, false]) : [[R.pick(T), true]].concat(R.sample(Fa, 3).map(x => [x, false]));
+    const options = picks.map(([x, ok]) => ({ h: x[0], ok, why: x[1] }));
+    options.push({ h: 'None of the statements above are TRUE.', ok: none, why: 'One of the statements above is true: ' + (picks.find(p => p[1]) || [['']])[0][0] });
+    const table = '<table class="tbl"><tr><th>Subshell</th><th>l</th><th>Orbitals</th><th>Max e⁻</th><th>First n</th></tr><tr><td>s</td><td>0</td><td>1</td><td>2</td><td>1</td></tr><tr><td>p</td><td>1</td><td>3</td><td>6</td><td>2</td></tr><tr><td>d</td><td>2</td><td>5</td><td>10</td><td>3</td></tr><tr><td>f</td><td>3</td><td>7</td><td>14</td><td>4</td></tr></table>';
+    return { cat: CAT.atom, stem: 'Which statement below is TRUE?', options, nota: true, hints: ['s, p, d, f correspond to l = 0, 1, 2, 3, and contain 1, 3, 5, 7 orbitals.', 'Each orbital holds 2 electrons: s = 2, p = 6, d = 10, f = 14 — regardless of n.', 'A level n contains subshells with l = 0 … n − 1 (n = 2 has only s and p).'],
+      solution: step('Step 1: Key facts', table + note('Allowed values: l = 0 … n − 1, and mₗ = −l … +l (so the number of orbitals is 2l + 1). Each orbital holds 2 electrons, so max electrons = 2 × (number of orbitals).'))
+        + step('Step 2: Check each statement', '<ul>' + picks.map(([x, ok]) => '<li><b>' + x[0] + '</b><br>' + (ok ? '✓ ' : '✗ ') + x[1] + '</li>').join('') + '</ul>')
+        + step('Answer', none ? 'None of the four statements is true, so the answer is <b>None of the statements above are TRUE</b>.' : 'The only true statement is: <b>' + picks[0][0][0] + '</b>') };
   },
 };
 const Q11X = {
@@ -2613,7 +3017,7 @@ const Q12X = {
 };
 const Q13X = {
   anionID(R) {
-    const anions = ['NO3^-', 'CO3^2-', 'NO2^-', 'HCO2^-', 'OCN^-', 'CN^-'], neutrals = ['CO2', 'HCN', 'H2CO', 'COCl2', 'CO', 'O3', 'N2', 'HNO'], cations = ['NO2^+', 'NH4^+', 'H3O^+'];
+    const anions = ['NO3^-', 'CO3^2-', 'NO2^-', 'HCO2^-', 'OCN^-', 'CN^-', 'SCN^-'], neutrals = ['CO2', 'HCN', 'H2CO', 'COCl2', 'CO', 'O3', 'N2', 'HNO', 'CS2', 'ClCN', 'HOCl'], cations = ['NO2^+', 'NH4^+', 'H3O^+'];
     const mode = R.pick(['one', 'one', 'one', 'none', 'all']);
     let picks;
     if (mode === 'one') picks = R.shuffle([[R.pick(anions), true], [R.pick(neutrals), false], [R.pick(R.chance(0.5) ? cations : neutrals), false]]);
@@ -2629,13 +3033,31 @@ const Q13X = {
 };
 const Q14X = {
   formulaPredict(R) {
-    const pairs = [['S', 'Cl'], ['N', 'F'], ['P', 'Br'], ['O', 'Cl'], ['C', 'F'], ['Si', 'Cl'], ['Se', 'F'], ['N', 'Cl'], ['As', 'F'], ['P', 'I'], ['Ge', 'Br']];
-    const [Xe, Ye] = R.pick(pairs); const v = VAL[Xe] || MAIN_VAL[Xe], n = 8 - v; const row2 = ['C', 'N', 'O'].includes(Xe);
-    const fm = (a, b) => Xe + (a > 1 ? a : '') + Ye + (b > 1 ? b : '');
-    const tot = (a, b) => a * v + b * 7;
-    const cands = [[1, n - 1], [1, n + 1], [2, 1], [3, 3], [1, n + 3], [2, 3], [3, 1], [1, n + 2]].filter(([a, b]) => b >= 1 && !(a === 1 && b === n) && (tot(a, b) % 2 === 1 || (row2 && a === 1 && b > n)));
-    const ds = R.shuffle(cands).slice(0, 5).map(([a, b]) => D(F(fm(a, b)), tot(a, b) % 2 ? 'This formula has an odd number of valence electrons (' + tot(a, b) + '), so it cannot form a reasonable structure with every atom satisfied.' : Xe + ' is a second-row element and cannot exceed an octet, so it cannot bond to ' + b + ' atoms.'));
-    return { cat: CAT.lewis, stem: 'Predict which stable, neutral compound below would be most likely to form between ' + elName(Xe) + ' (' + Xe + ') and ' + elName(Ye) + ' (' + Ye + ').', correct: F(fm(1, n)), distractors: ds, hints: [cap(elName(Xe)) + ' has ' + v + ' valence electrons and needs ' + n + ' more for an octet.', 'A halogen (' + Ye + ') has 7 valence electrons and forms one single bond.', 'A stable neutral molecule has an even number of electrons and every atom with an octet.'], solution: step('Bonding pattern', cap(elName(Xe)) + ' forms ' + n + ' bonds; ' + elName(Ye) + ' forms 1 → <b>' + F(fm(1, n)) + '</b>.') + step('Structure', '<div class="lewisbox">' + lewisSVG(centralS(Xe, (v - n) / 2, Array.from({ length: n }, () => ({ el: Ye, ord: 1, lp: 3 })), 0)) + '</div>') };
+    // central nonmetal X (forms 8 − valence bonds) with a one-bond partner Y (H or a halogen)
+    const XS = ['C', 'Si', 'N', 'P', 'O', 'S', 'Se'], YS = ['H', 'F', 'Cl', 'Br', 'I'];
+    const bad = new Set(['O-Br', 'O-I', 'O-Cl', 'S-I', 'Se-I', 'N-Br']);
+    let Xe, Ye; do { Xe = R.pick(XS); Ye = R.pick(YS); } while (bad.has(Xe + '-' + Ye));
+    const v = VAL[Xe], vy = VAL[Ye], n = 8 - v; const row2 = ['C', 'N', 'O'].includes(Xe);
+    const hFirst = Ye === 'H' && ['O', 'S', 'Se'].includes(Xe);
+    const fm = (a, b) => hFirst ? 'H' + (b > 1 ? b : '') + Xe + (a > 1 ? a : '') : Xe + (a > 1 ? a : '') + Ye + (b > 1 ? b : '');
+    const tot = (a, b) => a * v + b * vy;
+    const cands = [[1, n - 1], [1, n + 1], [2, 1], [2, 3], [3, 1], [3, 3], [1, n + 3], [2, 5], [1, n + 2], [3, 5]]
+      .filter(([a, b]) => b >= 1 && !(a === 1 && b === n) && (tot(a, b) % 2 === 1 || (row2 && a === 1 && b > n)));
+    const uniq = []; const seenF = new Set([fm(1, n)]); R.shuffle(cands).forEach(c => { const f = fm(c[0], c[1]); if (!seenF.has(f)) { seenF.add(f); uniq.push(c); } });
+    const odd = uniq.filter(([a, b]) => tot(a, b) % 2 === 1);
+    const pickC = odd.slice(0, 4).concat(uniq.filter(c => !odd.includes(c)).slice(0, 1)).concat(odd.slice(4));
+    const cnt = (a, b) => (a > 1 ? a + '(' + v + ')' : v) + ' + ' + (b > 1 ? b + '(' + vy + ')' : vy) + ' = ' + tot(a, b);
+    const ds = pickC.slice(0, 5).map(([a, b]) => D(F(fm(a, b)), tot(a, b) % 2 ? F(fm(a, b)) + ' has ' + cnt(a, b) + ' valence electrons, an ODD number. Electrons pair up in bonds and lone pairs, so an odd total always leaves an unpaired electron: not every atom can have a complete octet.' : Xe + ' is a second-row element and cannot exceed an octet, so one ' + Xe + ' atom cannot bond to ' + b + ' atoms.'));
+    const nm = cap(elName(Xe)), ny = elName(Ye);
+    const S = centralS(Xe, (v - n) / 2, Array.from({ length: n }, () => ({ el: Ye, ord: 1, lp: Ye === 'H' ? 0 : 3 })), 0);
+    const ask = R.pick(['Predict which stable, neutral compound below would be most likely to form between ' + elName(Xe) + ' (' + Xe + ') and ' + ny + ' (' + Ye + ').', 'Both ' + elName(Xe) + ' and ' + ny + ' are nonmetals, so they combine by sharing electrons. Which formula below represents a stable, NEUTRAL covalent molecule?']);
+    return {
+      cat: CAT.lewis, stem: ask, correct: F(fm(1, n)), distractors: ds,
+      hints: ['Add up the valence electrons for each formula. A stable, neutral molecule must have an EVEN number of valence electrons (all electrons paired in bonds or lone pairs).', nm + ' has ' + v + ' valence electrons and needs ' + n + ' more for an octet, so it forms ' + n + ' bond' + (n > 1 ? 's' : '') + '; ' + ny + ' has ' + vy + ' valence electron' + (vy > 1 ? 's' : '') + ' and forms ONE bond.', 'Check that every atom ends with an octet (hydrogen with 2) and that ' + (row2 ? Xe + ' (a second-row element) never exceeds 8 electrons.' : 'the number of bonds matches what each atom needs.')],
+      solution: step('Step 1: Count valence electrons in each formula', '<ul>' + [[1, n]].concat(pickC.slice(0, 4)).map(([a, b]) => '<li>' + F(fm(a, b)) + ': ' + cnt(a, b) + ' → ' + (tot(a, b) % 2 ? '<b>odd</b> → an unpaired electron; not a stable neutral molecule' : (a === 1 && b === n ? '<b>even</b> ✓' : 'even, but ' + Xe + ' would need more than 8 electrons')) + '</li>').join('') + '</ul>')
+        + step('Step 2: Bonding pattern', nm + ' forms ' + n + ' bond' + (n > 1 ? 's' : '') + ' (keeping ' + (v - n) / 2 + ' lone pair' + ((v - n) / 2 === 1 ? '' : 's') + '); each ' + ny + ' forms 1 bond → <b>' + F(fm(1, n)) + '</b>, with ' + tot(1, n) + ' valence electrons.')
+        + step('Step 3: Structure', 'Every atom has an octet (H has 2):<div class="lewisbox">' + lewisSVG(S) + '</div>'),
+    };
   },
 };
 
@@ -2649,6 +3071,53 @@ const Q17X = {
     const ds = [D(sci(N * 1000, 3) + ' particles', 'The volume must be in LITERS (' + V + ' mL = ' + V / 1000 + ' L) to match R.'), D(sci(P * (V / 1000) / (0.08206 * T) * NA, 3) + ' particles', 'Temperature must be in Kelvin.'), D(sci(n, 3) + ' particles', 'This is the number of MOLES; multiply by Avogadro’s number to count particles.'), D(sci(P * (V / 1000) / (62.37 * toK(T)) * NA, 3) + ' particles', 'R = 62.37 L·mmHg/mol·K requires pressure in mmHg; with atm use 0.08206.'), D(sci(n / NA, 3) + ' particles', 'Divided by Avogadro’s number instead of multiplying.')];
     return { cat: CAT.gas, stem: ctx[0].replace('%V%', V) + ' Assuming a temperature of ' + fx(T, 3) + ' °C and a pressure of ' + fx(P, 3) + ' atm, calculate the number of ' + ctx[1] + '.', correct: sci(N, 3) + ' particles', distractors: ds, nota: 'Cannot determine from the information provided: it would depend on the identity (composition) of the gas.', hints: ['The ideal gas law does not depend on the identity of the gas: n = PV/RT works for any gas.', 'Convert mL → L and °C → K before using R = 0.08206 L·atm/mol·K.', 'Then convert moles to particles with Avogadro’s number.'], solution: step('Step 1: Units', eqn('V = ' + V + ' mL × ' + frac('1 L', '1000 mL') + ' = ' + (V / 1000) + ' L; &nbsp; T = ' + fx(T, 3) + ' + 273.15 = ' + toK(T).toFixed(2) + ' K')) + step('Step 2: Moles of gas', eqn('n = ' + frac('PV', 'RT') + ' = ' + frac(fx(P, 3) + ' ' + X('atm') + ' × ' + (V / 1000) + ' ' + X('L'), '(0.08206 ' + X('L·atm') + '/mol·' + X('K') + ') × ' + toK(T).toFixed(2) + ' ' + X('K')) + ' = ' + sci(n, 4) + ' mol')) + step('Step 3: Particles', DA(sci(n, 4) + ' ' + X('mol'), [['6.022 × 10<sup>23</sup> particles', '1 ' + X('mol')]], '<b>' + sci(N, 3) + ' particles</b>') + note('The identity of the gas does not matter: equal volumes of any ideal gas at the same T and P contain the same number of particles.')) };
   },
+};
+Q17X.mixedAmounts = function (R) {
+  const ask = R.pick(['largest', 'smallest', 'largest', 'smallest', 'molecules']);
+  const same = R.chance(0.12);
+  for (let t = 0; t < 2000; t++) {
+    const g = pickGases(R, 4); const mm = g.map(x => molarMass(x[0]));
+    const n0 = same ? R.pick([0.500, 1.00, 2.00, 0.250]) : 0;
+    // how each sample is described: mostly masses, sometimes moles or molecules
+    const kinds = R.shuffle(['g', 'g', R.pick(['g', 'mol', 'molec']), R.pick(['g', 'mol', 'molec', 'L'])]);
+    const samples = g.map((x, i) => {
+      let n = same ? n0 : R.float(0.15, 3.2);
+      const kd = same ? 'g' : (kinds[i] === 'L' ? 'g' : kinds[i]);
+      let txt, nShow, work;
+      if (kd === 'g') { let m = roundSig(n * mm[i], 3); if (m === 100) m = 98.5; n = m / mm[i]; txt = fx(m, 3) + ' g'; work = fx(m, 3) + ' g ÷ ' + mm[i].toFixed(2) + ' g/mol'; }
+      else if (kd === 'mol') { n = roundSig(n, 3); txt = fx(n, 3) + ' mol'; work = 'given'; }
+      else { const N = roundSig(n * NA, 3); n = N / NA; txt = sci(N, 3) + (/^(He|Ne|Ar|Kr|Xe|Rn)$/.test(x[0]) ? ' atoms' : ' molecules'); work = sci(N, 3) + ' ÷ 6.022 × 10<sup>23</sup>'; }
+      const daw = () => kd === 'g' ? DA(fx(roundSig(n * mm[i], 3), 3) + ' ' + X('g ' + F(x[0])), [['1 mol ' + F(x[0]), mm[i].toFixed(2) + ' ' + X('g ' + F(x[0]))]], fx(n, 3) + ' mol') : kd === 'molec' ? DA(txt.replace(/ (atoms|molecules)$/, '') + ' ' + X(/^(He|Ne|Ar|Kr|Xe|Rn)$/.test(x[0]) ? 'atoms' : 'molecules'), [['1 mol', '6.022 × 10<sup>23</sup> ' + X(/^(He|Ne|Ar|Kr|Xe|Rn)$/.test(x[0]) ? 'atoms' : 'molecules')]], fx(n, 3) + ' mol') : '';
+      return { x, n, txt, work, kd, mass: n * mm[i], da: daw() };
+    });
+    const ns = samples.map(s => s.n), masses = samples.map(s => s.mass);
+    const pickIdx = ask === 'smallest' ? ns.indexOf(Math.min(...ns)) : ns.indexOf(Math.max(...ns));
+    if (!same) {
+      const sorted = ns.slice().sort((a, b) => a - b);
+      if (sorted.some((v, i) => i && v / sorted[i - 1] < 1.18)) continue;
+      // traps: the biggest (or smallest) MASS is not the answer, and molar mass alone does not decide it
+      const mIdx = ask === 'smallest' ? masses.indexOf(Math.min(...masses)) : masses.indexOf(Math.max(...masses));
+      if (mIdx === pickIdx) continue;
+      const mmIdx = ask === 'smallest' ? mm.indexOf(Math.max(...mm)) : mm.indexOf(Math.min(...mm));
+      if (mmIdx === pickIdx) continue;
+      if (samples.filter(s => s.kd === 'g').length < 2) continue;
+    }
+    const tgt = same ? -1 : pickIdx;
+    const lbl = s => s.txt + ' of ' + s.x[1] + ' (' + F(s.x[0]) + ')';
+    const q = { largest: 'Which gas sample below would occupy the LARGEST volume?', smallest: 'Which gas sample below would occupy the SMALLEST volume?', molecules: 'Which gas sample below contains the GREATEST number of gas particles (molecules or atoms)?' }[ask];
+    const nm = s => fx(s.n, 3) + ' mol';
+    const options = samples.map((s, i) => ({ h: lbl(s), ok: i === tgt, why: F(s.x[0]) + ': ' + (s.work === 'given' ? '' : s.work + ' = ') + nm(s) + '. ' + (ask === 'smallest' ? 'Another sample has FEWER moles.' : 'Another sample has MORE moles.') + (s.kd === 'g' && masses[i] === Math.max(...masses) ? ' A larger MASS does not mean more moles; divide by the molar mass.' : '') }));
+    options.push({ h: 'None of the above: all of these samples would ' + (ask === 'molecules' ? 'contain the SAME number of particles.' : 'occupy the SAME volume.'), ok: same, why: 'The samples contain different numbers of moles, so their volumes are not equal.' });
+    const tbl = samples.map(s => '<div style="margin-top:6px"><b>' + lbl(s) + '</b></div>' + (s.kd === 'mol' ? eqn('already given in moles: ' + nm(s)) : s.da)).join('') + '<table class="tbl" style="margin-top:8px"><tr><th>Sample</th><th>Moles</th></tr>' + samples.map((s, i) => '<tr' + (i === tgt ? ' style="font-weight:bold"' : '') + '><td>' + lbl(s) + '</td><td>' + nm(s) + '</td></tr>').join('') + '</table>';
+    return {
+      cat: CAT.gas, stem: q + ' Assume all samples are at the same temperature and pressure.', options, nota: true,
+      hints: ['At the same temperature and pressure, the volume of a gas depends only on the number of MOLES of gas (Avogadro’s law: V ∝ n), not on the mass or identity of the gas.', 'Convert every sample to moles: grams ÷ molar mass, or molecules ÷ 6.022 × 10<sup>23</sup>.', 'The sample with the ' + (ask === 'smallest' ? 'FEWEST' : 'MOST') + ' moles ' + (ask === 'molecules' ? 'has the most particles.' : 'occupies the ' + (ask === 'smallest' ? 'smallest' : 'largest') + ' volume.')],
+      solution: step('Key idea', 'At the same T and P, equal numbers of moles of ANY gas occupy equal volumes and contain equal numbers of particles (Avogadro’s law). Neither the mass of the sample nor the molar mass of the gas decides the answer by itself: you must convert to moles.')
+        + step('Convert each sample to moles', tbl)
+        + step('Conclusion', same ? 'Every sample contains ' + fx(n0, 3) + ' mol of gas, so they all ' + (ask === 'molecules' ? 'contain the <b>same number of particles</b>.' : 'occupy the <b>same volume</b>, even though their masses are different.') : '<b>' + lbl(samples[tgt]) + '</b> has the ' + (ask === 'smallest' ? 'fewest' : 'most') + ' moles (' + nm(samples[tgt]) + '), so it ' + (ask === 'molecules' ? 'contains the most particles.' : 'occupies the ' + (ask === 'smallest' ? 'smallest' : 'largest') + ' volume.')),
+    };
+  }
+  return genQ17(R, 0);
 };
 const Q18X = {
   removeMoles(R) {
@@ -2702,7 +3171,7 @@ const Q27X = {
   },
   stpMass(R) {
     const [re, pr, gas, ctx] = R.pick(STP_GAS); const co = balance(re, pr); const sp = re.concat(pr); const gi = sp.indexOf(gas); const ri = 0;
-    const V = R.pick([22.7, 11.4, 45.4, 5.00, 10.0, 15.0, 2.50, 68.1]); const nG = V / 22.7; const nR = nG * co[ri] / co[gi]; const m = nR * molarMass(re[ri]);
+    const V = R.pick([11.4, 5.00, 10.0, 15.0, 2.50, 35.0, 1.75, 8.25, 50.0, 0.750, 4.20, 27.5]); const nG = V / 22.7; const nR = nG * co[ri] / co[gi]; const m = nR * molarMass(re[ri]);
     const ds = [D(fx(V / 22.4 * co[ri] / co[gi] * molarMass(re[ri]), 3) + ' g', 'Uses 22.4 L/mol; on the reference sheet, 1 mol of gas at STP occupies 22.7 L.'), D(fx(nG * molarMass(re[ri]), 3) + ' g', 'The mole ratio (coefficients) was skipped.'), D(fx(nG * co[gi] / co[ri] * molarMass(re[ri]), 3) + ' g', 'The mole ratio is upside down.'), D(fx(V * 22.7 * co[ri] / co[gi] * molarMass(re[ri]), 3) + ' g', 'Liters → moles at STP requires DIVIDING by 22.7 L/mol.'), D(fx(nR * molarMass(gas), 3) + ' g', 'Used the molar mass of ' + F(gas) + ' instead of ' + F(re[ri]) + '.')];
     return { cat: CAT.stoich, stem: ctx + ' according to the balanced equation below:' + eqHTML(re, pr, co) + mmRow(sp) + 'What mass of ' + F(re[ri]) + ' would be needed to produce ' + fx(V, 3) + ' L of ' + F(gas) + ' gas at standard temperature and pressure (STP)?' + (re.length > 1 ? ' Assume the other reactant is in excess.' : ''), correct: fx(m, 3) + ' g', distractors: ds, nota: 'None of the above are correct.', notaOK: true, hints: ['At STP (reference sheet), 1 mol of any gas = 22.7 L.', 'Route: L ' + F(gas) + ' → mol ' + F(gas) + ' → mol ' + F(re[ri]) + ' → g ' + F(re[ri]) + '.', 'Mole ratio: ' + co[ri] + ' mol ' + F(re[ri]) + ' : ' + co[gi] + ' mol ' + F(gas) + '.'], solution: step('Dimensional analysis', DA(fx(V, 3) + ' ' + X('L ' + F(gas)), [['1 ' + X('mol ' + F(gas)), '22.7 ' + X('L ' + F(gas))], [co[ri] + ' ' + X('mol ' + F(re[ri])), co[gi] + ' ' + X('mol ' + F(gas))], [mmStr(re[ri]) + ' g ' + F(re[ri]), '1 ' + X('mol ' + F(re[ri]))]], '<b>' + fx(m, 3) + ' g ' + F(re[ri]) + '</b>')) };
   },
@@ -2718,7 +3187,7 @@ const Q28X = {
       const th = Math.min(...p), alt = Math.max(...p); const lim = p[0] < p[1] ? 0 : 1;
       const ds = [D(fx(alt, 2) + ' kg', 'This is based on the EXCESS reactant; the theoretical yield comes from the reactant that makes the LEAST product.'), D(fx([m1, m2][lim] / molarMass(re[lim]) * molarMass(prod), 2) + ' kg', 'The mole ratio (coefficients) was skipped.'), D(fx(th * 1000, 2) + ' kg', 'The kg → g → kg conversions do not cancel this way: work in kg (kmol) or convert both ways.'), D(fx([m1, m2][lim] * co[pi] / co[lim], 2) + ' kg', 'Masses cannot be used with the coefficients directly; convert to moles first.'), D(fx(m1 + m2 - th, 2) + ' kg', 'The products are not simply the reactant mass minus something; use stoichiometry.')];
       const ms = m => m >= 1000 ? commas(String(m)) + (m % 1000 === 0 ? '' : '') : String(m);
-      return { cat: CAT.stoich, stem: ctx + eqHTML(re, pr, co) + mmRow(sp) + 'Based on the balanced equation above, what mass of ' + F(prod) + ' (in kg) could be generated starting from ' + ms(m1) + ' kg of ' + F(re[0]) + ' and ' + ms(m2) + ' kg of ' + F(re[1]) + '?', correct: fx(th, 2) + ' kg', distractors: ds, nota: 'None of the above are correct.', notaOK: true, hints: ['This is a limiting-reagent problem: calculate how much ' + F(prod) + ' EACH reactant could make.', 'Kilograms work like grams if you use kilomoles: kg ÷ (g/mol) = kmol.', 'The smaller amount of product is the theoretical yield.'], solution: [0, 1].map(i => DA(ms([m1, m2][i]) + ' ' + X('kg ' + F(re[i])), [['1 ' + X('kmol ' + F(re[i])), mmStr(re[i]) + ' ' + X('kg ' + F(re[i]))], [co[pi] + ' ' + X('kmol ' + F(prod)), co[i] + ' ' + X('kmol ' + F(re[i]))], [mmStr(prod) + ' kg ' + F(prod), '1 ' + X('kmol ' + F(prod))]], fx(p[i], 4) + ' kg ' + F(prod))).join('') + step('Answer', F(re[lim]) + ' is limiting → <b>' + fx(th, 2) + ' kg ' + F(prod) + '</b>.' + note('A kilomole (kmol) is 1000 mol; the molar mass in g/mol equals kg/kmol.')) };
+      return { cat: CAT.stoich, stem: ctx + eqHTML(re, pr, co) + mmRow(sp) + 'Based on the balanced equation above, what mass of ' + F(prod) + ' (in kg) could be generated starting from ' + ms(m1) + ' kg of ' + F(re[0]) + ' and ' + ms(m2) + ' kg of ' + F(re[1]) + '?', correct: fx(th, 2) + ' kg', distractors: ds, nota: 'None of the above are correct.', notaOK: true, hints: ['This is a limiting-reagent problem: calculate how much ' + F(prod) + ' EACH reactant could make.', 'Convert kilograms to grams first (1 kg = 10³ g) so you can use the molar mass in g/mol.', 'The smaller amount of product is the theoretical yield.'], solution: step('Step 1: Product from each reactant (kg → g → mol → mole ratio → mol → g → kg)', [0, 1].map(i => DA(ms([m1, m2][i]) + ' ' + X('kg ' + F(re[i])), [[pow10(3) + ' ' + X('g ' + F(re[i])), '1 ' + X('kg ' + F(re[i]))], ['1 ' + X('mol ' + F(re[i])), mmStr(re[i]) + ' ' + X('g ' + F(re[i]))], [co[pi] + ' ' + X('mol ' + F(prod)), co[i] + ' ' + X('mol ' + F(re[i]))], [mmStr(prod) + ' ' + X('g ' + F(prod)), '1 ' + X('mol ' + F(prod))], ['1 kg ' + F(prod), pow10(3) + ' ' + X('g ' + F(prod))]], fx(p[i], 4) + ' kg ' + F(prod))).join('')) + step('Answer', F(re[lim]) + ' is limiting → <b>' + fx(th, 2) + ' kg ' + F(prod) + '</b>.' + note('Grams are the stepping stone: convert kg → g first so the molar mass (g/mol) can be used, then convert g → kg at the end.')) };
     }
   },
 };
@@ -2744,7 +3213,7 @@ const Q30X = {
       const lim = r1 < r2 ? 0 : 1, ex = 1 - lim; const nLim = [n1, n2][lim]; const used = nLim * co[ex] / co[lim] * molarMass(re[ex]); const mEx = [m1, m2][ex]; const left = mEx - used;
       if (left / mEx < 0.08) continue;
       const ds = [D(fx(used, 3) + ' g', 'This is how much ' + F(re[ex]) + ' REACTS; the question asks how much is LEFT OVER.'), D(fx(mEx, 3) + ' g', 'This is the starting amount of the excess reactant.'), D(fx(Math.abs(mEx - nLim * co[lim] / co[ex] * molarMass(re[ex])), 3) + ' g', 'The mole ratio is upside down.'), D(fx(Math.abs(mEx - nLim * molarMass(re[ex])), 3) + ' g', 'The mole ratio (coefficients) was skipped.'), D(fx(Math.abs([m1, m2][lim] - mEx), 3) + ' g', 'Masses of different substances cannot be subtracted directly; use moles.')];
-      return { cat: CAT.stoich, stem: ctx + eqHTML(re, pr, co) + mmRow(sp) + 'If ' + m1.toFixed(1) + ' g of ' + F(re[0]) + ' reacts with ' + m2.toFixed(1) + ' g of ' + F(re[1]) + ', what mass of the EXCESS reactant remains after the reaction is complete?', correct: fx(left, 3) + ' g', distractors: ds.filter(d => { const v = parseFloat(d.h.replace(/<[^>]+>/g, '').replace('−', '-').replace(' × 10', 'e').replace(/e(-?\d+).*/, 'e$1')); return !/^0(\.0+)? g$/.test(d.h.replace(/<[^>]+>/g, '')) && !(isFinite(v) && Math.abs(v - left) / left < 0.04); }), nota: 'None of the above are correct.', notaOK: true, hints: ['First identify the limiting reagent (compare moles ÷ coefficient).', 'Use the limiting reagent to calculate how many grams of the excess reactant are CONSUMED.', 'Mass left over = starting mass − mass consumed.'], solution: step('Step 1: Limiting reagent', [0, 1].map(i => F(re[i]) + ': ' + [m1, m2][i].toFixed(1) + ' g ÷ ' + mmStr(re[i]) + ' = ' + fx([n1, n2][i], 3) + ' mol; ÷ ' + co[i] + ' = ' + fx([r1, r2][i], 3)).join('<br>') + '<br>→ <b>' + F(re[lim]) + '</b> is limiting.') + step('Step 2: Excess reactant consumed', DA(fx(nLim, 4) + ' ' + X('mol ' + F(re[lim])), [[co[ex] + ' ' + X('mol ' + F(re[ex])), co[lim] + ' ' + X('mol ' + F(re[lim]))], [mmStr(re[ex]) + ' g ' + F(re[ex]), '1 ' + X('mol ' + F(re[ex]))]], fx(used, 4) + ' g ' + F(re[ex]) + ' used')) + step('Step 3: Left over', eqn(mEx.toFixed(1) + ' g − ' + fx(used, 4) + ' g = <b>' + fx(left, 3) + ' g ' + F(re[ex]) + '</b>')) };
+      return { cat: CAT.stoich, stem: ctx + eqHTML(re, pr, co) + mmRow(sp) + 'If ' + m1.toFixed(1) + ' g of ' + F(re[0]) + ' reacts with ' + m2.toFixed(1) + ' g of ' + F(re[1]) + ', what mass of the EXCESS reactant remains after the reaction is complete?', correct: fx(left, 3) + ' g', distractors: ds.filter(d => { const v = parseFloat(d.h.replace(/<[^>]+>/g, '').replace('−', '-').replace(' × 10', 'e').replace(/e(-?\d+).*/, 'e$1')); return !/^0(\.0+)? g$/.test(d.h.replace(/<[^>]+>/g, '')) && !(isFinite(v) && Math.abs(v - left) / left < 0.04); }), nota: 'None of the above are correct.', notaOK: true, hints: ['First identify the limiting reagent: use dimensional analysis (g → mol → mole ratio → g) to see how much of one reactant the other would need.', 'Use the limiting reagent to calculate how many grams of the excess reactant are CONSUMED.', 'Mass left over = starting mass − mass consumed.'], solution: needChain(re, co, [m1, m2], [m1.toFixed(1), m2.toFixed(1)]) + step('Step 3: Mass of the excess reactant that is USED UP', 'All ' + [m1, m2][lim].toFixed(1) + ' g of the limiting reagent (' + F(re[lim]) + ') reacts. Convert it to the mass of ' + F(re[ex]) + ' that reacts with it:' + DA([m1, m2][lim].toFixed(1) + ' ' + X('g ' + F(re[lim])), [['1 ' + X('mol ' + F(re[lim])), mmStr(re[lim]) + ' ' + X('g ' + F(re[lim]))], [co[ex] + ' ' + X('mol ' + F(re[ex])), co[lim] + ' ' + X('mol ' + F(re[lim]))], [mmStr(re[ex]) + ' g ' + F(re[ex]), '1 ' + X('mol ' + F(re[ex]))]], fx(used, 4) + ' g ' + F(re[ex]) + ' used up')) + step('Step 4: Mass of the excess reactant LEFT OVER', eqn('mass left over = starting mass − mass used up') + eqn(mEx.toFixed(1) + ' g ' + F(re[ex]) + ' − ' + fx(used, 4) + ' g ' + F(re[ex]) + ' = <b>' + fx(left, 3) + ' g ' + F(re[ex]) + '</b>') + note('Keep the unrounded value from Step 3 in your calculator for the subtraction, and round only at the end.')) };
     }
   },
 };
@@ -2758,14 +3227,14 @@ const SLOT_MIX = {
   3: [Q4X, ['orig', 'gToMol', 'molAtoms', 'orig']],
   4: [Q5X, ['orig', 'densityCalc', 'massFromVol', 'orig', 'volFromMass']],
   5: [Q6X, ['orig', 'mataType', 'highCharge', 'orig', 'mataType']],
-  6: [Q7X, ['orig', 'mataUnstable', 'orig', 'mataMismatch']],
+  6: [Q7X, ['orig', 'mataUnstable', 'orig', 'orig', 'mataMismatch']],
   7: [Q8X, ['orig', 'statements', 'sameNeutrons', 'orig', 'abundanceRatio', 'statements']],
   9: [Q10X, ['orig', 'core', 'mataConfig', 'qnumAllowed', 'orig', 'orbitalTrue']],
   10: [Q11X, ['orig', 'empOfMol', 'moleRatio', 'allNone']],
   11: [Q12X, ['orig', 'empToMol', 'highestPct', 'orig']],
   12: [Q13X, ['orig', 'anionID', 'orig']],
-  13: [Q14X, ['orig', 'formulaPredict']],
-  16: [Q17X, ['orig', 'particles', 'orig']],
+  13: [Q14X, ['orig', 'formulaPredict', 'formulaPredict']],
+  16: [Q17X, ['orig', 'mixedAmounts', 'particles', 'mixedAmounts', 'orig']],
   17: [Q18X, ['orig', 'removeMoles', 'orig']],
   19: [Q20X, ['orig', 'cylDensity', 'orig']],
   25: [Q26X, ['orig', 'predictProducts']],
@@ -2803,7 +3272,7 @@ function assemble(q, R) {
     solution = solution.replace('%OPTWORK%', q.optWork(raws));
   }
   if (notaCorrect && !q.options) solution += '<div class="step nota-note"><div class="stitle">Why the answer is E</div>The correct result, <b>' + q.correct + '</b>, does not appear among choices A–D, so the answer is <b>E. ' + q.nota + '</b></div>';
-  return { cat: q.cat, stem: q.stem, opts, multi: !!q.multi, grid: !!q.grid, hints: q.hints || [], solution, correctSet: opts.map((o, i) => o.ok ? i : -1).filter(i => i >= 0) };
+  return { cat: q.cat, stem: q.stem.replace(/MARK ALL THAT APPLY:?/, m => '<b>' + m + '</b>'), opts, multi: !!q.multi, grid: !!q.grid, hints: q.hints || [], solution, correctSet: opts.map((o, i) => o.ok ? i : -1).filter(i => i >= 0) };
 }
 function buildExam(seed, rotBase, attemptNo) {
   return GENERATORS.map((g, i) => {
@@ -2824,10 +3293,10 @@ if (typeof module !== 'undefined') module.exports = { buildExam, assemble };
 /* ===================== APPLICATION ===================== */
 (function () {
   const KEY = 'chem3PracticeFinal_v1';
-  const GENV = 2; // question-generator version: attempts can be re-displayed only by the same version
+  const GENV = 3; // question-generator version: attempts can be re-displayed only by the same version
   const LIMIT = 170 * 60; // 2 h 50 min, in seconds
   const TIPS = {};
-  TIPS[CAT.num] = 'Review the significant-figure rules for × and ÷ (fewest significant figures) versus + and − (fewest decimal places), and practice converting between standard notation and PROPER scientific notation. Know the metric prefixes kilo, centi, milli, micro, and nano.';
+  TIPS[CAT.num] = 'Review the significant-figure rules for × and ÷ (fewest significant figures) versus + and − (round at the place value of the last significant digit that is furthest to the LEFT), and practice converting between standard notation and PROPER scientific notation. Know the metric prefixes kilo, centi, milli, micro, and nano.';
   TIPS[CAT.mole] = 'Practice dimensional-analysis chains: mass ↔ moles (molar mass), moles ↔ particles (Avogadro’s number), and volume ↔ mass (density). Write the unit on every number and confirm each unit cancels. Watch prefix directions (1 mg = 10⁻³ g) and cubed units (1 cm³ = 1000 mm³).';
   TIPS[CAT.nom] = 'Use the Nomenclature Training Tool. Memorize the polyatomic ions and Roman numerals I–VII, balance charges in ionic formulas, use Roman numerals only for variable-charge metals, and use Greek prefixes only for covalent compounds.';
   TIPS[CAT.atom] = 'Protons = atomic number; neutrons = mass number − protons; cations LOSE electrons and anions GAIN them. Fill orbitals in the order 1s, 2s, 2p, 3s, 3p, 4s, and review the allowed values of the quantum numbers.';
@@ -2866,7 +3335,8 @@ if (typeof module !== 'undefined') module.exports = { buildExam, assemble };
     if (!ST.cur.started) { t.hidden = true; return; }
     t.hidden = false;
     const el = elapsed();
-    if (ST.cur.submitted) { t.textContent = 'TIME USED: ' + hm(el); t.classList.remove('over'); return; }
+    if (ST.cur.submitted) { t.textContent = 'TIME USED: ' + hm(el); t.classList.remove('over'); t.classList.toggle('usedOk', el <= LIMIT); t.classList.toggle('usedOver', el > LIMIT); return; }
+    t.classList.remove('usedOk', 'usedOver');
     const rem = LIMIT - el;
     if (rem > 0) { t.textContent = 'TIME REMAINING: ' + hm(rem); t.classList.remove('over'); }
     else { const o = Math.max(1, Math.ceil(-rem / 60)); t.textContent = 'TIME EXPIRED: -' + o + ' minute' + (o === 1 ? '' : 's'); t.classList.add('over'); }
@@ -2877,7 +3347,7 @@ if (typeof module !== 'undefined') module.exports = { buildExam, assemble };
   function confirmBox(msg, ok, cancel, glow) {
     return new Promise(res => {
       const m = $('#modal');
-      $('#modalMsg', m).innerHTML = msg; $('#modalOk', m).classList.toggle('glow', false); $('#modalOk', m).classList.toggle('glowSoft', !!glow); $('#modalCancel', m).className = cancel === 'Cancel' ? 'cancelBtn' : 'returnBtn'; $('#modalOk', m).textContent = ok; $('#modalCancel', m).textContent = cancel;
+      $('#modalMsg', m).innerHTML = msg; $('#modalOk', m).classList.toggle('glow', false); $('#modalOk', m).classList.toggle('glowSoft', !!glow && glow !== 'danger'); $('#modalOk', m).classList.toggle('danger', glow === 'danger'); $('#modalCancel', m).className = cancel === 'Cancel' ? 'cancelBtn' : 'returnBtn'; $('#modalOk', m).textContent = ok; $('#modalCancel', m).textContent = cancel;
       m.hidden = false; $('#modalOk', m).focus();
       const done = v => { m.hidden = true; $('#modalOk', m).onclick = $('#modalCancel', m).onclick = null; res(v); };
       $('#modalOk', m).onclick = () => done(true); $('#modalCancel', m).onclick = () => done(false);
@@ -3021,7 +3491,7 @@ if (typeof module !== 'undefined') module.exports = { buildExam, assemble };
     const banner = isLatest ? '' : '<div class="viewbanner">You are reviewing an earlier attempt: <b>Attempt #' + entry.n + '</b>. <button class="tbtn" id="backLatest">Back to most recent results</button></div>';
     content.innerHTML = '<div class="topbar"><button class="link" id="clearHistTop">Clear my attempt history on this device</button></div>' + banner + '<section class="summary"><h1>CHEM 3 PRACTICE FINAL EXAM — RESULTS</h1>'
       + '<div class="scorebig" style="color:' + barColor(pct) + '">' + pct + '% <span>(' + g.score + ' / 30)</span></div>'
-      + '<div class="meta">Attempt #' + entry.n + ' &nbsp;·&nbsp; Submitted ' + d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + ' at ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) + ' &nbsp;·&nbsp; Time used: ' + hm(used) + (over > 0 ? ' (<b>' + hm(over) + ' over</b> the 2 h 50 min limit)' : ' (within the time limit)') + '</div>'
+      + '<div class="meta">Attempt #' + entry.n + ' &nbsp;·&nbsp; Submitted ' + d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + ' at ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) + ' &nbsp;·&nbsp; <span class="tused ' + (over > 0 ? 'over' : 'ok') + '">Time used: ' + hm(used) + (over > 0 ? ' (<b>' + hm(over) + ' over</b> the 2 h 50 min limit)' : ' (within the time limit)') + '</span></div>'
       + '<h2>Strengths</h2>' + strengthsHTML + '<h2>Areas to Improve</h2>' + weakHTML
       + '<h2>Performance by Topic</h2>' + topicTable + histHTML
       + '<div class="actions">' + (ex ? '<button class="big" id="revMiss">REVIEW MISSED QUESTIONS</button>' : '') + '<button class="big" id="retake">RETAKE EXAM (NEW VARIATION)</button></div>'
@@ -3040,15 +3510,16 @@ if (typeof module !== 'undefined') module.exports = { buildExam, assemble };
     if ($('#backLatest')) $('#backLatest').onclick = () => { renderResults(); pane.scrollTop = 0; };
     const retake = async () => { if (await confirmBox('Start a new attempt with new question variations?<br><br>All of your results are saved in your history, and you can come back to review any attempt.', 'START NEW ATTEMPT', 'Cancel', 'start')) { ST.cur = newAttempt(); save(); location.reload(); } };
     $('#retake').onclick = retake; $('#retake2').onclick = retake;
-    $('#clearHistTop').onclick = $('#clearHist').onclick = async () => { if (await confirmBox('Erase all saved attempts and scores on this device? This cannot be undone.', 'ERASE HISTORY', 'Cancel')) { ST = { rot: ST.rot, history: [], next: 1, cur: null }; ST.cur = newAttempt(); save(); location.reload(); } };
+    $('#clearHistTop').onclick = $('#clearHist').onclick = async () => { if (await confirmBox('Erase all saved attempts and scores on this device? This cannot be undone.', 'ERASE HISTORY', 'Cancel', 'danger')) { ST = { rot: ST.rot, history: [], next: 1, cur: null }; ST.cur = newAttempt(); save(); location.reload(); } };
   }
   function reviewCard(q, i) {
     const a = VIEW.answers[i] || []; const ok = isRight(q, a);
     const yours = a.length ? a.map(j => LETTERS[j]).join(', ') : 'no answer';
     const status = ok ? '<div class="rstatus ok">✓ Correct — your answer: ' + yours + '</div>' : '<div class="rstatus bad">✗ Incorrect — your answer: ' + yours + '</div>';
     const tools = ok ? '<button class="tbtn solBtn">Show worked solution</button>'
-      : '<button class="tbtn hintBtn">Get a hint &amp; try again (1 of ' + q.hints.length + ')</button><button class="tbtn solBtn">Show worked solution</button>';
-    return '<section class="q rq ' + (ok ? 'ok' : 'bad') + '" data-i="' + i + '">' + status + qHTML(q, i, 'review', VIEW.answers) + '<div class="rtools">' + tools + (q.multi && !ok ? '<button class="tbtn checkBtn" hidden>Check my selection</button>' : '') + '</div><div class="hints"></div><div class="feedback"></div><div class="solution" hidden><div class="soltitle">Worked Solution</div>' + q.solution + '</div></section>';
+      : (q.multi ? '<button class="tbtn checkBtn">Check my selection</button>' : '') + '<button class="tbtn hintBtn">See hint (1 of ' + q.hints.length + ')</button><button class="tbtn solBtn">Show worked solution</button>';
+    const prompt = ok ? '' : '<div class="rprompt">' + (q.multi ? 'To reattempt the problem, consider the hints below, then make a new selection and click “Check my selection.” If you still don’t understand the problem, check out the worked solution.' : 'To reattempt the problem, consider the hints below, then make a new selection. If you still don’t understand the problem, check out the worked solution.') + '</div>';
+    return '<section class="q rq ' + (ok ? 'ok' : 'bad') + '" data-i="' + i + '">' + status + qHTML(q, i, 'review', VIEW.answers) + prompt + '<div class="rtools">' + tools + '</div><div class="hints"></div><div class="feedback"></div><div class="solution" hidden><div class="soltitle">Worked Solution</div>' + q.solution + '</div></section>';
   }
   function wireReview(sec) {
     const i = +sec.dataset.i, q = VIEW.ex[i];
@@ -3059,19 +3530,20 @@ if (typeof module !== 'undefined') module.exports = { buildExam, assemble };
     const startRetry = () => {
       if (retry) return; retry = true;
       $$('.opt', sec).forEach(o => { o.classList.remove('sel', 'locked'); o.classList.add('retry'); });
-      fb.innerHTML = '<div class="fbinfo">' + (q.multi ? 'Select ALL the correct choices, then press “Check my selection.”' : 'Select an answer to check it.') + '</div>';
-      if (cb) cb.hidden = false;
+      fb.innerHTML = '';
+      if (!q.multi) (VIEW.answers[i] || []).forEach(j => { if (!q.opts[j].ok) markOpt(j, false); });
     };
     const win = () => {
       solved = true; sec.classList.add('solved');
       $$('.opt', sec).forEach(o => o.classList.add('locked'));
       fb.innerHTML = '<div class="fbgood">✓ Correct! ' + (nh ? 'You solved it with ' + nh + ' hint' + (nh === 1 ? '' : 's') + '.' : '') + ' Open the worked solution to review the full method.</div>';
-      if (hb) hb.hidden = true; if (cb) cb.hidden = true;
+      if (cb) cb.hidden = true;
     };
+    if (hb) startRetry();
     if (hb) hb.onclick = () => {
       startRetry();
       if (nh < q.hints.length) { hints.insertAdjacentHTML('beforeend', '<div class="hint"><b>Hint ' + (nh + 1) + ':</b> ' + q.hints[nh] + '</div>'); nh++; }
-      if (nh >= q.hints.length) { hb.disabled = true; hb.textContent = 'No more hints'; } else hb.innerHTML = 'Show another hint (' + (nh + 1) + ' of ' + q.hints.length + ')';
+      if (nh >= q.hints.length) { hb.disabled = true; hb.textContent = 'No more hints'; } else hb.innerHTML = 'See hint (' + (nh + 1) + ' of ' + q.hints.length + ')';
     };
     $$('.opt', sec).forEach(o => {
       o.onclick = () => {
@@ -3084,11 +3556,11 @@ if (typeof module !== 'undefined') module.exports = { buildExam, assemble };
         }
         if (o.classList.contains('wrong')) return;
         if (q.opts[j].ok) { markOpt(j, true); win(); }
-        else { markOpt(j, false); fb.innerHTML = '<div class="fbbad"><b>' + LETTERS[j] + ' is not correct.</b> ' + (q.opts[j].why || '') + '</div><div class="fbinfo">Try another answer' + (nh < q.hints.length ? ' or get another hint' : '') + '.</div>'; }
+        else { markOpt(j, false); fb.innerHTML = '<div class="fbbad"><b>' + LETTERS[j] + ' is not correct.</b> ' + (q.opts[j].why || '') + '</div><div class="fbinfo">Try another answer' + (nh < q.hints.length ? ' or see another hint' : '') + '.</div>'; }
       };
     });
     if (cb) cb.onclick = () => {
-      if (!sel.length) return;
+      if (!sel.length) { fb.innerHTML = '<div class="fbinfo">Select at least one choice, then click “Check my selection.”</div>'; return; }
       if (isRight(q, sel)) { sel.forEach(j => markOpt(j, true)); win(); return; }
       const msgs = [];
       q.opts.forEach((op, j) => { const picked = sel.includes(j); if (picked && !op.ok) { markOpt(j, false); msgs.push('<b>' + LETTERS[j] + '</b> should NOT be selected. ' + (op.why || '')); } else if (!picked && op.ok) msgs.push('A correct choice is still missing.'); });
@@ -3112,15 +3584,17 @@ if (typeof module !== 'undefined') module.exports = { buildExam, assemble };
   pane.addEventListener('scroll', updRefBar, { passive: true }); window.addEventListener('resize', updRefBar);
   /* ---------- reference pane ---------- */
   const fbox = (label, body) => '<div class="fbox"><div class="flabel">' + label + '</div><div class="fbody">' + body + '</div></div>';
+  const METALLOIDS = [5, 14, 32, 33, 51, 52];
+  const NONMETALS = [1, 2, 6, 7, 8, 9, 10, 15, 16, 17, 18, 34, 35, 36, 53, 54, 85, 86, 117, 118];
   function refHTML() {
     const pos = z => { if (z === 1) return [1, 1]; if (z === 2) return [1, 18]; if (z <= 10) return [2, z <= 4 ? z - 2 : z + 8]; if (z <= 18) return [3, z <= 12 ? z - 10 : z]; if (z <= 36) return [4, z - 18]; if (z <= 54) return [5, z - 36]; if (z <= 57) return [6, z - 54]; if (z <= 71) return [9, z - 54]; if (z <= 86) return [6, z - 68]; if (z <= 89) return [7, z - 86]; if (z <= 103) return [10, z - 86]; return [7, z - 100]; };
     const glab = ['1<br>1A', '2<br>2A', '3<br>3B', '4<br>4B', '5<br>5B', '6<br>6B', '7<br>7B', '8<br>8B', '9<br>8B', '10<br>8B', '11<br>1B', '12<br>2B', '13<br>3A', '14<br>4A', '15<br>5A', '16<br>6A', '17<br>7A', '18<br>8A'];
     let cells = glab.map((g, i) => '<div class="glab" style="grid-row:1;grid-column:' + (i + 1) + '">' + g + '</div>').join('');
     PT.forEach(e => {
-      const [r, c] = pos(e.z); const cls = ([5, 14, 33, 52, 85].includes(e.z) ? ' stl' : '') + ([5, 14, 33, 52].includes(e.z) ? ' stb' : '');
+      const [r, c] = pos(e.z); const cls = ([5, 14, 33, 52, 85].includes(e.z) ? ' stl' : '') + ([5, 14, 33, 52].includes(e.z) ? ' stb' : '') + (METALLOIDS.includes(e.z) ? ' cmld' : NONMETALS.includes(e.z) ? ' cnon' : ' cmet');
       cells += '<div class="el' + cls + '" style="grid-row:' + (r + 1) + ';grid-column:' + c + '"><div class="z">' + e.z + '</div><div class="sy">' + e.sym + '</div><div class="nm">' + e.name + '</div><div class="ms">' + e.massStr + '</div></div>';
     });
-    cells += '<div class="ptkey" style="grid-row:2 / span 2;grid-column:4 / span 6"><div class="el keyel"><div class="z">11</div><div class="sy">Na</div><div class="nm">Sodium</div><div class="ms">22.99</div></div><div class="keytxt">Atomic number<br>Element symbol<br>Element name<br>Average atomic mass*</div></div>';
+    cells += '<div class="ptkey" style="grid-row:2 / span 2;grid-column:4 / span 6"><div class="el keyel cmet"><div class="z">11</div><div class="sy">Na</div><div class="nm">Sodium</div><div class="ms">22.99</div></div><div class="keytxt">Atomic number<br>Element symbol<br>Element name<br>Average atomic mass*</div></div>';
     cells += '<div class="ptnote" style="grid-row:10 / span 2;grid-column:1 / span 3">* If this number is in parentheses, it is the atomic mass of the most stable isotope.</div>';
     const sol = [['nitrate', 'Most cations', 'No common cations'], ['acetate', 'Most cations', 'Ag<sup>+</sup>'], ['fluoride<br>chloride<br>bromide<br>iodide', 'Most cations', 'Ag<sup>+</sup>, Pb<sup>2+,4+</sup>, Hg<sub>2</sub><sup>2+</sup>, Tl<sup>+</sup>'], ['sulfate', 'Most cations', 'Ba<sup>2+</sup>, Sr<sup>2+</sup>, Pb<sup>2+,4+</sup>, Ag<sup>+</sup>, Ca<sup>2+</sup>'], ['chromate', 'Most cations', 'Ba<sup>2+</sup>, Sr<sup>2+</sup>, Pb<sup>2+,4+</sup>, Ag<sup>+</sup>'], ['sulfide<br>hydroxide<br>oxide', 'NH<sub>4</sub><sup>+</sup> &amp; Cations of columns 1 and 2', 'Most other cations'], ['carbonate<br>phosphate', 'NH<sub>4</sub><sup>+</sup> &amp; Cations of column 1 <b>EXCEPT</b> Li<sup>+</sup>', 'Most other cations']];
     return '<h2 class="refh">FINAL EXAM REFERENCE INFORMATION</h2>'
@@ -3135,7 +3609,7 @@ if (typeof module !== 'undefined') module.exports = { buildExam, assemble };
       + fbox('Moles &amp; volume', '<div class="eqrow"><span class="eqi">1 mole = 6.022 × 10<sup>23</sup> particles</span><span class="eqi">1 cm<sup>3</sup> = 1 mL</span></div>')
       + fbox('Light', 'the speed of light (c) = wavelength × frequency, where c = 3.00 × 10<sup>8</sup> m/s')
       + '</div>'
-      + '<h3 class="refh3">Periodic Table of the Elements</h3><div class="ptwrap"><div class="pt">' + cells + '</div></div>'
+      + '<h3 class="refh3">Periodic Table of the Elements</h3><div class="ptwrap"><div class="pt">' + cells + '</div></div><div class="ptlegend"><span><i class="cmet"></i>Metals</span><span><i class="cnon"></i>Nonmetals</span><span><i class="cmld"></i>Metalloids</span></div>'
       + '<h3 class="refh3">Solubility Chart</h3><table class="solchart"><tr><th>Anions</th><th>Soluble (aq)</th><th>Precipitate (s)</th></tr>' + sol.map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>').join('') + '</table>';
   }
   let refBuilt = false;
